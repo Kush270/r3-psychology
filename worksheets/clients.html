@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client records | R3 Psychology</title>
+    <meta name="robots" content="noindex,nofollow">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="clients.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <a href="../index.html" class="logo-area" aria-label="R3 Psychology — home">
+                <span class="logo-r3">R3</span>
+                <span class="logo-text">Psychology</span>
+            </a>
+            <button class="mobile-toggle" id="mobile-menu-btn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="nav-links">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+        <ul class="nav-links" id="nav-links">
+            <li><a href="../index.html">← Home</a></li>
+            <li><a href="clients.html" class="active">Client records</a></li>
+            <li class="nav-subhead">Worksheets</li>
+            <li><a href="cbt.html">CBT explained</a></li>
+            <li><a href="challenging-self-defeating-beliefs.html">Self-defeating beliefs</a></li>
+            <li><a href="lifetraps.html">Lifetraps</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <section class="cr">
+            <header class="cr-head">
+                <div>
+                    <p class="eyebrow">Psychologist only · private to your account</p>
+                    <h1>Client <i>records</i></h1>
+                    <p class="cr-intro">Review a client's saved worksheets and your notes before each session, or start a new worksheet for them.</p>
+                </div>
+                <div id="auth-slot"></div>
+            </header>
+            <p class="cr-banner" id="backBanner" hidden></p>
+            <div class="cr-grid">
+                <aside class="cr-list glass" aria-label="Clients">
+                    <form id="addForm" class="cr-add" autocomplete="off">
+                        <label for="newLabel">Add a client</label>
+                        <div class="cr-row">
+                            <input id="newLabel" maxlength="80" placeholder="Initials or client code" required>
+                            <button class="btn-primary cr-btn" type="submit">Add</button>
+                        </div>
+                        <small>Use initials or a code rather than full names.</small>
+                    </form>
+                    <input id="search" class="cr-search" type="search" placeholder="Search clients" aria-label="Search clients">
+                    <label class="cr-check"><input type="checkbox" id="showArchived"> Show archived</label>
+                    <ul id="clientList" class="cr-clients"></ul>
+                </aside>
+                <div id="detail" class="cr-detail" aria-live="polite">
+                    <p class="cr-loading">Loading…</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" class="cr-toast" role="status" aria-live="polite"></div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js"></script>
+    <script src="../shared/auth.js"></script>
+    <script src="clients.js"></script>
+    <script src="../water.js" defer></script>
+    <script>
+        document.getElementById('mobile-menu-btn').addEventListener('click', function () {
+            const links = document.getElementById('nav-links');
+            const open = links.classList.toggle('active');
+            this.setAttribute('aria-expanded', String(open));
+        });
+    </script>
+</body>
+</html>

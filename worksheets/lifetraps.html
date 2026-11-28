@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lifetraps</title>
+<style>
+  :root{
+    --bg:#f6f4ef; --panel:#fffefb; --ink:#1e2a2d; --muted:#5f6c70; --line:#e2ddd2;
+    --accent:#2c6b66; --accent-mid:#8fb8b3; --accent-soft:#e6f0ee; --on-accent:#ffffff;
+    --scale:1;
+  }
+  [data-theme="dark"]{
+    --bg:#121719; --panel:#1a2124; --ink:#e6ebe9; --muted:#97a5a8; --line:#2b3539;
+    --accent:#73b9b1; --accent-mid:#3f6c68; --accent-soft:#1d3331; --on-accent:#0e1a19;
+  }
+  *{box-sizing:border-box}
+  html{font-size:calc(17px * var(--scale))}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5;min-height:100vh;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",sans-serif}
+  button{font:inherit;color:inherit;cursor:pointer}
+  button:disabled{opacity:.4;cursor:default}
+
+  .top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+    padding:.6rem 1.2rem;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+  .brand{display:flex;align-items:center;gap:.6rem}
+  .brand h1{font-size:1rem;font-weight:600;margin:0}
+  .tools{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+  .pages{display:flex;gap:.25rem;flex-wrap:wrap;margin-right:.4rem;padding-right:.6rem;border-right:1px solid var(--line)}
+  .pages a{color:var(--muted);text-decoration:none;font-size:.85rem;padding:.4rem .65rem;border-radius:8px}
+  .pages a:hover{color:var(--ink);background:var(--accent-soft)}
+  .pages a[aria-current="page"]{color:var(--accent);background:var(--accent-soft);font-weight:600}
+  @media (max-width:760px){.pages{border-right:none;padding-right:0}}
+
+  .btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:.4rem .75rem;font-size:.85rem}
+  .btn:hover:not(:disabled){border-color:var(--accent)}
+  .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .btn.ghost{background:none}
+  a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+
+  .layout{display:grid;grid-template-columns:300px 1fr;align-items:start}
+  body.side-hidden .layout{grid-template-columns:1fr}
+  body.side-hidden aside{display:none}
+  aside{border-right:1px solid var(--line);padding:1rem;background:var(--panel);overflow:auto;
+    position:sticky;top:3.2rem;height:calc(100vh - 3.2rem)}
+  .domain{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:1rem 0 .3rem .6rem;
+    display:flex;align-items:center;gap:.45rem}
+  .domain:first-child{margin-top:.2rem}
+  .dot{display:inline-block;width:.6rem;height:.6rem;border-radius:3px;background:var(--c);flex:none}
+  .trapList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.15rem}
+  .bitem{width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:8px;
+    padding:.45rem .6rem;display:flex;gap:.5rem;align-items:flex-start}
+  .bitem:hover{background:var(--accent-soft)}
+  .bitem.active{background:var(--accent-soft);border-color:var(--accent)}
+  .bitem .txt{display:flex;flex-direction:column;flex:1}
+  .bitem .nm{font-size:.9rem;font-weight:600}
+  .bitem .bl{font-size:.8rem;color:var(--muted)}
+  .bitem .done{color:var(--accent);font-size:.85rem;padding-top:.1rem}
+  .bitem .dot{margin-top:.38rem}
+  .privacy{font-size:.75rem;color:var(--muted);margin-top:.8rem}
+  .sidefoot{margin-top:1.2rem;border-top:1px solid var(--line);padding-top:.8rem}
+
+  main{padding:2rem clamp(1rem,4vw,4rem);display:flex;justify-content:center}
+  .stage{width:100%;max-width:900px}
+  .steps{display:flex;gap:.4rem;margin-bottom:1.2rem;flex-wrap:wrap}
+  .step{flex:1;min-width:120px;border:none;background:none;padding:.45rem 0 0;border-top:3px solid var(--line);
+    text-align:left;font-size:.78rem;color:var(--muted)}
+  .step.done{border-color:var(--accent-mid)}
+  .step.on{border-color:var(--accent);color:var(--ink);font-weight:600}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(1.2rem,3vw,2.4rem)}
+  .eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);font-weight:600;margin:0 0 .5rem;
+    display:flex;align-items:center;gap:.45rem}
+  .card h2{font-size:1.55rem;margin:0 0 .4rem;line-height:1.25}
+  .card h3{font-size:1.15rem;margin:1.6rem 0 .3rem}
+  .trapname{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:clamp(2rem,4vw,2.8rem);line-height:1.1;margin:.2rem 0 1rem}
+  .label{font-size:.78rem;font-weight:600;color:var(--muted);margin:0 0 .2rem}
+  .quote{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:clamp(1.5rem,3vw,2.1rem);
+    line-height:1.25;margin:0 0 1.4rem;padding-left:1rem;border-left:4px solid var(--c)}
+  .quote.small{font-size:1.05rem;color:var(--muted);margin:0 0 1rem;border-left-width:3px;padding-left:.7rem}
+  .lead{color:var(--muted);margin:0 0 1rem}
+  .often{margin:.4rem 0 1rem;padding:.8rem 1rem;border-radius:10px;background:var(--accent-soft)}
+  .often b{display:block;font-size:.78rem;color:var(--accent);margin-bottom:.15rem}
+  .rate{margin:1.2rem 0;padding:1rem 1.1rem;border-radius:12px;background:var(--bg)}
+  .rate label{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font-weight:600;margin-bottom:.3rem}
+  .rate output{font-variant-numeric:tabular-nums;font-size:1.7rem;color:var(--accent);min-width:4ch;text-align:right}
+  input[type=range]{width:100%;accent-color:var(--accent);height:1.8rem;margin:0}
+  .scale{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted)}
+  .chips{display:flex;flex-direction:column;gap:.45rem;margin:.6rem 0 1rem}
+  .chip{display:flex;gap:.75rem;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--panel);
+    border-radius:10px;padding:.7rem .85rem;font-size:1.02rem}
+  .chip:hover{border-color:var(--accent-mid)}
+  .chip .box{flex:none;width:1.15rem;height:1.15rem;border:2px solid var(--muted);border-radius:5px;margin-top:.22rem;
+    display:grid;place-items:center;font-size:.72rem;line-height:1}
+  .chip small{display:block;color:var(--muted);font-size:.85rem}
+  .chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .chip[aria-pressed="true"] .box{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);
+    border-radius:10px;padding:.6rem .75rem;min-height:5rem;resize:vertical}
+  textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .field{margin:1rem 0}
+  .field > label{display:block;font-weight:600;margin-bottom:.35rem}
+  .flash{margin:1.4rem 0 .4rem;border:2px solid var(--c);border-radius:14px;padding:1.1rem 1.3rem;background:var(--panel)}
+  .flash h4{margin:0 0 .6rem;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .flash p{margin:.35rem 0;font-size:1.02rem}
+  .flash .k{font-weight:600}
+  .flash .gap{color:var(--muted);font-style:italic}
+  .compare{display:flex;gap:.6rem;flex-wrap:wrap;margin:.4rem 0 0}
+  .pill{padding:.3rem .75rem;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:.92rem}
+  .nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:1.2rem}
+  .nav .pos{color:var(--muted);font-size:.85rem}
+  .hint{font-size:.8rem;color:var(--muted);margin-top:1.4rem}
+  .intro ol{padding-left:1.3rem;margin:.6rem 0 1.2rem}
+  .intro li{margin:.3rem 0}
+
+  .summary section{border-top:1px solid var(--line);padding:1.1rem 0}
+  .summary h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:1.25rem;margin:0 0 .7rem;font-weight:600}
+  .summary dl{display:grid;grid-template-columns:minmax(130px,210px) 1fr;gap:.4rem 1rem;margin:0}
+  .summary dt{color:var(--muted);font-size:.85rem;padding-top:.1rem}
+  .summary dd{margin:0;white-space:pre-wrap}
+  .summary-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin:.4rem 0 1rem}
+  .empty{color:var(--muted)}
+
+  @media (max-width:760px){
+    .layout{grid-template-columns:1fr}
+    aside{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line)}
+    .summary dl{grid-template-columns:1fr}
+  }
+  @media print{
+    :root,[data-theme="dark"]{--bg:#fff;--panel:#fff;--ink:#000;--muted:#444;--line:#ccc;--accent:#000;--accent-soft:#fff}
+    .top,aside,.nav,.steps,.summary-actions,.hint{display:none !important}
+    .layout{display:block}
+    main{padding:0}
+    .card{border:none;padding:0}
+  }
+</style>
+<meta name="robots" content="index,follow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="worksheets.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <a class="home-link" href="../index.html" title="R3 Psychology home" aria-label="R3 Psychology home">R3</a>
+    <button class="btn ghost" id="btnSide" title="Show or hide the lifetrap list (S)" aria-label="Show or hide the lifetrap list">☰</button>
+    <h1>Lifetraps</h1>
+  </div>
+  <nav class="tools" aria-label="Tools">
+    <span class="pages">
+      <a href="cbt.html">CBT explained</a>
+      <a href="challenging-self-defeating-beliefs.html">Self-defeating beliefs</a>
+      <a href="lifetraps.html" aria-current="page">Lifetraps</a>
+    </span>
+    <button class="btn" id="btnSummary">Session summary</button>
+    <button class="btn" id="btnSmaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="btnLarger" aria-label="Larger text">A+</button>
+    <button class="btn" id="btnTheme">Dark mode</button>
+    <button class="btn" id="btnFull" title="Full screen (F)">Full screen</button>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside id="side" aria-label="Lifetraps">
+    <div id="trapNav"></div>
+    <div class="sidefoot">
+      <button class="btn ghost" id="btnReset">Clear session</button>
+      <p class="privacy">Nothing is saved. Closing, reloading or switching pages clears everything entered, so copy or download the summary first if you need it.</p>
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<script>
+const DOMAINS = [
+  { id:"safety", name:"Basic safety", c:"#2a5b8c" },
+  { id:"connection", name:"Connection to others", c:"#a8416a" },
+  { id:"autonomy", name:"Autonomy", c:"#2f7d84" },
+  { id:"esteem", name:"Self-esteem", c:"#b0652a" },
+  { id:"expression", name:"Self-expression", c:"#6a4fa3" },
+  { id:"limits", name:"Realistic limits", c:"#56616d" }
+];
+const TRAPS = [
+  { id:"abandonment", d:"safety", name:"Abandonment", belief:"People you love will leave you", exp:"Emotional isolation and despair", orig:"Loss of parent, divorce, death", cope:"Clinging, jealousy, roller-coaster relationships" },
+  { id:"mistrust", d:"safety", name:"Mistrust and abuse", belief:"People will hurt or cheat you", exp:"Rage, pain, fear, and low self-esteem", orig:"Childhood physical, sexual, or verbal abuse", cope:"Wall of mistrust, counterattacking by abusing others" },
+  { id:"deprivation", d:"connection", name:"Emotional deprivation", belief:"My need for love will never be met", exp:"Loneliness, emptiness, emotional desert", orig:"Absence of nurturance, empathy, and guidance", cope:"Choosing cold partners or demandingness" },
+  { id:"exclusion", d:"connection", name:"Social exclusion", belief:"I'm isolated from the rest of the world", exp:"Feeling different, undesirable, or a loner", orig:"Peer rejection in childhood or adolescence", cope:"Avoidance of social functions and groups" },
+  { id:"dependence", d:"autonomy", name:"Dependence", belief:"I'm unable to handle everyday life alone", exp:"Overwhelmed, feeling like a small child", orig:"Overprotective or underprotective parents", cope:"Seeking strong figures to rule life" },
+  { id:"vulnerability", d:"autonomy", name:"Vulnerability", belief:"Catastrophe is about to strike", exp:"Excessive anxiety and panic attacks", orig:"Phobic or overprotective parents", cope:"Obsessive checking, rituals, and avoidance" },
+  { id:"defectiveness", d:"esteem", name:"Defectiveness", belief:"I'm inwardly flawed and unlovable", exp:"Deep shame and terror of exposure", orig:"Critical and rejecting parents", cope:"Surrender, escape, or narcissistic counterattack" },
+  { id:"failure", d:"esteem", name:"Failure", belief:"I'm inadequate in school, work, and sports", exp:"Sense of inferiority and depression", orig:"Critical father or unsupportive parents", cope:"Procrastination and self-sabotage" },
+  { id:"subjugation", d:"expression", name:"Subjugation", belief:"I must please others or face the consequences", exp:"Controlled by others, chronic guilt", orig:"Controlling or domineering parents", cope:"Submission, self-sacrifice, or rebellion" },
+  { id:"standards", d:"expression", name:"Unrelenting standards", belief:"I must strive to meet extreme expectations", exp:"Constant pressure, no time to relax", orig:"Conditional love based on performance", cope:"Workaholism, perfectionism, and judging others" },
+  { id:"entitlement", d:"limits", name:"Entitlement", belief:"I'm special and entitled to what I want, now", exp:"Disregarding others, lack of restraint", orig:"Overindulgent parents or counterattack", cope:"Spoiled behaviour, impulsivity, and addictions" }
+];
+const STYLES = [
+  { id:"surrender", name:"Surrender", desc:"Giving in to it: going along with the lifetrap and repeating the pattern" },
+  { id:"escape", name:"Escape", desc:"Avoiding it: steering clear of the people, places, thoughts or feelings that trigger it" },
+  { id:"counterattack", name:"Counterattack", desc:"Fighting it: acting as if the opposite were true, often too forcefully" }
+];
+const STEPS = ["The lifetrap","How it feels","Where it comes from","How I cope","My flashcard"];
+
+const sessions = {};
+let view = "intro";      // intro | work | summary
+let currentId = null;
+let step = 0;
+let scale = 1;
+let resetArmed = false;
+
+const $ = (sel) => document.querySelector(sel);
+function h(tag, attrs = {}, ...kids){
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)){
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "style") el.setAttribute("style", v);
+    else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat(Infinity)){
+    if (kid == null || kid === false || kid === "") continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+const byId = (id) => TRAPS.find(t => t.id === id);
+const dom = (id) => DOMAINS.find(d => d.id === id);
+const q = (t) => `“${t}”`;
+const TEXT_KEYS = ["when","feel","origin","cope","cost","reality","instead"];
+function getS(id){
+  if (!sessions[id]) sessions[id] = { rating:null, when:"", feel:"", origin:"", styles:new Set(), cope:"", cost:"", reality:"", instead:"", after:null };
+  return sessions[id];
+}
+function hasData(id){
+  const x = sessions[id];
+  if (!x) return false;
+  return x.rating != null || x.after != null || x.styles.size > 0 || TEXT_KEYS.some(k => x[k].trim() !== "");
+}
+const anyData = () => TRAPS.some(t => hasData(t.id));
+const todayStr = () => new Date().toLocaleDateString("en-AU", { day:"numeric", month:"long", year:"numeric" });
+
+/* ---------- rendering ---------- */
+function render(){
+  renderSidebar();
+  $("#main").replaceChildren(view === "intro" ? renderIntro() : view === "summary" ? renderSummary() : renderWork());
+  $("#btnSummary").classList.toggle("primary", view === "summary");
+}
+function renderSidebar(){
+  const nav = $("#trapNav");
+  nav.replaceChildren(...DOMAINS.flatMap(d => [
+    h("p", { class:"domain", style:`--c:${d.c}` }, h("span", { class:"dot" }), d.name),
+    h("ul", { class:"trapList" }, TRAPS.filter(t => t.d === d.id).map(t =>
+      h("li", {}, h("button", { class:"bitem" + (view === "work" && currentId === t.id ? " active" : ""), style:`--c:${d.c}`,
+          "aria-current": view === "work" && currentId === t.id ? "true" : null, onclick:() => openTrap(t.id) },
+        h("span", { class:"dot" }),
+        h("span", { class:"txt" }, h("span", { class:"nm" }, t.name), h("span", { class:"bl" }, t.belief)),
+        hasData(t.id) ? h("span", { class:"done", title:"Worked on this session" }, "✓") : null))))
+  ]));
+}
+function renderIntro(){
+  return h("div", { class:"stage" }, h("article", { class:"card intro" },
+    h("p", { class:"eyebrow" }, "Schema-focused worksheet"),
+    h("h2", {}, "Understanding your lifetraps"),
+    h("p", {}, "Lifetraps are patterns that start early in life and repeat into adulthood. Each one comes with a core belief, strong feelings, and ways of coping that made sense at the time but now keep the pattern going. We'll take one lifetrap at a time through five steps:"),
+    h("ol", {},
+      h("li", {}, "Name the lifetrap and rate how true it feels."),
+      h("li", {}, "Describe how it feels when it's triggered."),
+      h("li", {}, "Explore where it comes from."),
+      h("li", {}, "Notice how you cope with it, and what that costs you."),
+      h("li", {}, "Build a flashcard to use when it's triggered, then re-rate it.")),
+    h("p", { class:"lead" }, "There are no right answers. Your own words matter more than the examples."),
+    h("button", { class:"btn primary", onclick:() => openTrap(TRAPS[0].id) }, "Start with Abandonment"),
+    h("p", { class:"hint" }, "Or choose any lifetrap from the list. Shortcuts: ← → move between steps · F full screen · S show or hide the list.")));
+}
+function renderWork(){
+  const t = byId(currentId), d = dom(t.d), x = getS(t.id), idx = TRAPS.indexOf(t);
+  const steps = h("div", { class:"steps" }, STEPS.map((name, i) =>
+    h("button", { class:"step" + (i === step ? " on" : "") + (i < step ? " done" : ""), "aria-current": i === step ? "step" : null,
+      onclick:() => goStep(i) }, `${i + 1}. ${name}`)));
+  const card = h("article", { class:"card", style:`--c:${d.c}` },
+    h("p", { class:"eyebrow" }, h("span", { class:"dot" }), `Lifetrap ${idx + 1} of ${TRAPS.length} · ${d.name}`), stepContent(t, x));
+  const last = step === STEPS.length - 1;
+  const nav = h("div", { class:"nav" },
+    h("button", { class:"btn", disabled: step === 0, onclick:prev }, "← Back"),
+    h("span", { class:"pos" }, `Step ${step + 1} of ${STEPS.length}`),
+    last ? h("button", { class:"btn primary", onclick:() => { view = "summary"; render(); window.scrollTo(0, 0); } }, "Finish: see summary")
+         : h("button", { class:"btn primary", onclick:next }, "Next →"));
+  return h("div", { class:"stage" }, steps, card, nav);
+}
+function stepContent(t, x){
+  const small = h("p", { class:"quote small" }, `${t.name}: ${q(t.belief)}`);
+  switch (step){
+    case 0: return [
+      h("p", { class:"trapname" }, t.name),
+      h("p", { class:"label" }, "Core belief"),
+      h("p", { class:"quote" }, q(t.belief)),
+      h("p", { class:"lead" }, "When things are hard, how true does this feel for you?"),
+      slider("How true it feels", "rating", x, "Not at all", "Completely"),
+      area("When do I notice it most?", "when", x, "Situations, people or times when it shows up…")
+    ];
+    case 1: return [
+      small,
+      h("h2", {}, "How it feels"),
+      h("p", { class:"lead" }, "When this lifetrap is triggered, what happens inside you?"),
+      often(t.exp),
+      area("What it's like for me", "feel", x, "Feelings, body sensations, thoughts…")
+    ];
+    case 2: return [
+      small,
+      h("h2", {}, "Where it comes from"),
+      h("p", { class:"lead" }, "Lifetraps usually begin as a sensible response to early experiences. Understanding where it started can make it feel less like a fact about you."),
+      often(t.orig),
+      area("Where I think mine comes from", "origin", x, "People, events or patterns from growing up…")
+    ];
+    case 3: return [
+      small,
+      h("h2", {}, "How I cope"),
+      h("p", { class:"lead" }, "People cope with a lifetrap in three main ways. Mark any that fit you."),
+      styleChips(x),
+      often(t.cope, "Common with this lifetrap"),
+      area("What I actually do", "cope", x, "Specific things you do when it's triggered…"),
+      area("What it costs me", "cost", x, "In relationships, work, health, how you feel about yourself…")
+    ];
+    case 4: return [
+      small,
+      h("h2", {}, "My flashcard"),
+      h("p", { class:"lead" }, "A card to read when the lifetrap is triggered. It pulls in your earlier answers. Add what's really true, and what you'll do instead."),
+      area("But the reality is…", "reality", x, "What the evidence and your experience actually show…", updateFlash),
+      area("So instead I will…", "instead", x, "One healthier thing you'll do next time…", updateFlash),
+      h("div", { class:"flash", id:"flash" }, flashNodes(t, x)),
+      h("h3", {}, "Re-rate the core belief"),
+      slider("How true it feels now", "after", x, "Not at all", "Completely", updateCompare),
+      h("div", { class:"compare", id:"compare" }, compareNodes(x))
+    ];
+  }
+}
+
+/* ---------- components ---------- */
+function slider(label, key, x, lo, hi, after){
+  const id = "r_" + key;
+  const out = h("output", { for:id }, x[key] == null ? "—" : x[key] + "%");
+  const inp = h("input", { type:"range", id, min:"0", max:"100", step:"5" });
+  inp.value = x[key] == null ? 50 : x[key];
+  const set = () => { x[key] = +inp.value; out.textContent = x[key] + "%"; renderSidebar(); if (after) after(); };
+  inp.addEventListener("input", set);
+  inp.addEventListener("pointerup", () => { if (x[key] == null) set(); });
+  inp.addEventListener("keyup", (e) => { if (x[key] == null && (e.key === "Enter" || e.key === " ")) set(); });
+  return h("div", { class:"rate" }, h("label", { for:id }, h("span", {}, label), out), inp,
+    h("div", { class:"scale" }, h("span", {}, "0% · " + lo), h("span", {}, hi + " · 100%")));
+}
+function area(label, key, x, placeholder, after){
+  const id = "f_" + key;
+  const ta = h("textarea", { id, placeholder });
+  ta.value = x[key] || "";
+  ta.addEventListener("input", () => { x[key] = ta.value; renderSidebar(); if (after) after(); });
+  return h("div", { class:"field" }, h("label", { for:id }, label), ta);
+}
+function often(text, title = "Often"){
+  return h("div", { class:"often" }, h("b", {}, title), text);
+}
+function styleChips(x){
+  return h("div", { class:"chips" }, STYLES.map(s => {
+    const on = () => x.styles.has(s.id);
+    const box = h("span", { class:"box", "aria-hidden":"true" }, on() ? "✓" : "");
+    const btn = h("button", { class:"chip", "aria-pressed": String(on()) }, box, h("span", {}, s.name, h("small", {}, s.desc)));
+    btn.addEventListener("click", () => {
+      if (on()) x.styles.delete(s.id); else x.styles.add(s.id);
+      btn.setAttribute("aria-pressed", String(on()));
+      box.textContent = on() ? "✓" : "";
+      renderSidebar();
+    });
+    return btn;
+  }));
+}
+function flashLines(t, x){
+  return [
+    ["This is my lifetrap talking", `${t.name}. It tells me ${q(t.belief)}.`],
+    ["Right now I feel", x.feel.trim()],
+    ["It started with", x.origin.trim()],
+    ["It makes me want to", x.cope.trim()],
+    ["But the reality is", x.reality.trim()],
+    ["So instead I will", x.instead.trim()]
+  ];
+}
+function flashNodes(t, x){
+  return [h("h4", {}, "Flashcard"), ...flashLines(t, x).map(([k, v]) =>
+    h("p", {}, h("span", { class:"k" }, k + ": "), v ? v : h("span", { class:"gap" }, "not filled in yet")))];
+}
+function updateFlash(){
+  const el = document.getElementById("flash");
+  if (el && currentId) el.replaceChildren(...flashNodes(byId(currentId), getS(currentId)));
+}
+function compareNodes(x){
+  const out = [];
+  if (x.rating != null && x.after != null) out.push(h("span", { class:"pill" }, `Core belief: ${x.rating}% → ${x.after}%`));
+  else if (x.rating != null) out.push(h("span", { class:"pill" }, `Core belief at start: ${x.rating}%`));
+  return out;
+}
+function updateCompare(){
+  const el = document.getElementById("compare");
+  if (el && currentId) el.replaceChildren(...compareNodes(getS(currentId)));
+}
+
+/* ---------- summary ---------- */
+function summaryRows(t){
+  const x = getS(t.id), rows = [], txt = (k) => x[k].trim();
+  if (x.rating != null) rows.push(["Belief at start", x.rating + "%"]);
+  if (txt("when")) rows.push(["When I notice it", txt("when")]);
+  if (txt("feel")) rows.push(["How it feels", txt("feel")]);
+  if (txt("origin")) rows.push(["Where it comes from", txt("origin")]);
+  if (x.styles.size) rows.push(["Coping styles", STYLES.filter(s => x.styles.has(s.id)).map(s => s.name).join(", ")]);
+  if (txt("cope")) rows.push(["What I do", txt("cope")]);
+  if (txt("cost")) rows.push(["What it costs me", txt("cost")]);
+  if (txt("reality")) rows.push(["The reality is", txt("reality")]);
+  if (txt("instead")) rows.push(["Instead I will", txt("instead")]);
+  if (x.after != null) rows.push(["Belief at end", x.after + "%"]);
+  return rows;
+}
+function renderSummary(){
+  const worked = TRAPS.filter(t => hasData(t.id));
+  const sections = worked.map(t => h("section", {},
+    h("h3", {}, `${t.name}: ${q(t.belief)}`),
+    h("dl", {}, summaryRows(t).map(([k, v]) => [h("dt", {}, k), h("dd", {}, v)]))));
+  return h("div", { class:"stage" }, h("article", { class:"card summary" },
+    h("p", { class:"eyebrow" }, "Session summary"),
+    h("h2", {}, "Lifetraps"),
+    h("p", { class:"lead" }, todayStr()),
+    worked.length ? h("div", { class:"summary-actions" },
+      h("button", { class:"btn primary", id:"btnCopy", onclick:copySummary }, "Copy as text"),
+      h("button", { class:"btn", onclick:downloadSummary }, "Download .txt"),
+      h("button", { class:"btn", onclick:() => window.print() }, "Print")) : null,
+    worked.length ? sections : h("p", { class:"empty" }, "Nothing entered yet. Choose a lifetrap from the list to begin.")));
+}
+function summaryText(){
+  const lines = ["Lifetraps: session summary", todayStr(), ""];
+  TRAPS.filter(t => hasData(t.id)).forEach(t => {
+    lines.push(`${t.name} (${dom(t.d).name}): ${q(t.belief)}`);
+    summaryRows(t).forEach(([k, v]) => lines.push(`${k}: ${v}`));
+    lines.push("");
+  });
+  return lines.join("\n");
+}
+async function copySummary(){
+  const text = summaryText(), btn = document.getElementById("btnCopy");
+  let ok = true;
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = h("textarea", {}); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.append(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+    ta.remove();
+  }
+  if (btn){ btn.textContent = ok ? "Copied" : "Copy failed: use Download"; setTimeout(() => { btn.textContent = "Copy as text"; }, 1800); }
+}
+function downloadSummary(){
+  const d = new Date(), iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const url = URL.createObjectURL(new Blob([summaryText()], { type:"text/plain;charset=utf-8" }));
+  const a = h("a", { href:url, download:`lifetraps-worksheet-${iso}.txt` });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ---------- navigation & tools ---------- */
+function openTrap(id){ view = "work"; currentId = id; step = 0; render(); window.scrollTo(0, 0); }
+function goStep(i){ step = Math.max(0, Math.min(STEPS.length - 1, i)); render(); window.scrollTo(0, 0); }
+function next(){ if (step < STEPS.length - 1) goStep(step + 1); }
+function prev(){ if (step > 0) goStep(step - 1); }
+function toggleSide(){ document.body.classList.toggle("side-hidden"); }
+function toggleFull(){
+  if (!document.fullscreenElement){ if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); }
+  else if (document.exitFullscreen) document.exitFullscreen();
+}
+function setTheme(t){
+  document.documentElement.setAttribute("data-theme", t);
+  $("#btnTheme").textContent = t === "dark" ? "Light mode" : "Dark mode";
+}
+function setScale(s){ scale = Math.round(Math.max(0.8, Math.min(1.7, s)) * 10) / 10; document.documentElement.style.setProperty("--scale", scale); }
+
+$("#btnSide").addEventListener("click", toggleSide);
+$("#btnSummary").addEventListener("click", () => { view = "summary"; render(); window.scrollTo(0, 0); });
+$("#btnSmaller").addEventListener("click", () => setScale(scale - 0.1));
+$("#btnLarger").addEventListener("click", () => setScale(scale + 0.1));
+$("#btnTheme").addEventListener("click", () => setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+$("#btnFull").addEventListener("click", toggleFull);
+document.addEventListener("fullscreenchange", () => { $("#btnFull").textContent = document.fullscreenElement ? "Exit full screen" : "Full screen"; });
+
+$("#btnReset").addEventListener("click", (e) => {
+  const btn = e.currentTarget;
+  if (!resetArmed){
+    resetArmed = true; btn.textContent = "Click again to clear everything";
+    setTimeout(() => { resetArmed = false; btn.textContent = "Clear session"; }, 3000);
+    return;
+  }
+  resetArmed = false; btn.textContent = "Clear session";
+  Object.keys(sessions).forEach(k => delete sessions[k]);
+  view = "intro"; currentId = null; step = 0;
+  render();
+});
+
+document.addEventListener("keydown", (e) => {
+  const tag = e.target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "ArrowRight" && view === "work") next();
+  else if (e.key === "ArrowLeft" && view === "work") prev();
+  else if (e.key === "f" || e.key === "F") toggleFull();
+  else if (e.key === "s" || e.key === "S") toggleSide();
+});
+window.addEventListener("beforeunload", (e) => { if (window.Clinician && window.Clinician.isClean()) return; if (anyData()){ e.preventDefault(); e.returnValue = ""; } });
+
+setTheme(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+render();
+
+/* ---------- save hooks (used by clinician.js) ---------- */
+window.Worksheet = {
+  key: "lifetraps",
+  title: "Lifetraps",
+  hasData: () => anyData(),
+  getState(){
+    const s = {};
+    for (const [id, x] of Object.entries(sessions)) if (hasData(id)) s[id] = { ...x, styles:[...x.styles] };
+    return { v:1, sessions:s };
+  },
+  setState(d){
+    Object.keys(sessions).forEach(k => delete sessions[k]);
+    for (const [id, x] of Object.entries(d && d.sessions || {})){
+      if (!TRAPS.some(t => t.id === id)) continue;
+      Object.assign(getS(id), x, { styles:new Set(x.styles || []) });
+    }
+    view = anyData() ? "summary" : "intro"; currentId = null; step = 0;
+    render(); window.scrollTo(0, 0);
+  },
+  summary: () => summaryText()
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js"></script>
+<script src="../shared/auth.js" data-optional></script>
+<script src="clinician.js"></script>
+<script src="../water.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Challenging Self-Defeating Beliefs</title>
+<style>
+  :root{
+    --bg:#f6f4ef; --panel:#fffefb; --ink:#1e2a2d; --muted:#5f6c70; --line:#e2ddd2;
+    --accent:#2c6b66; --accent-mid:#8fb8b3; --accent-soft:#e6f0ee; --on-accent:#ffffff;
+    --scale:1;
+  }
+  [data-theme="dark"]{
+    --bg:#121719; --panel:#1a2124; --ink:#e6ebe9; --muted:#97a5a8; --line:#2b3539;
+    --accent:#73b9b1; --accent-mid:#3f6c68; --accent-soft:#1d3331; --on-accent:#0e1a19;
+  }
+  *{box-sizing:border-box}
+  html{font-size:calc(17px * var(--scale))}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5;min-height:100vh;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",sans-serif}
+  button{font:inherit;color:inherit;cursor:pointer}
+  button:disabled{opacity:.4;cursor:default}
+
+  .top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+    padding:.6rem 1.2rem;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+  .brand{display:flex;align-items:center;gap:.6rem}
+  .brand h1{font-size:1rem;font-weight:600;margin:0}
+  .tools{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+  .pages{display:flex;gap:.25rem;flex-wrap:wrap;margin-right:.4rem;padding-right:.6rem;border-right:1px solid var(--line)}
+  .pages a{color:var(--muted);text-decoration:none;font-size:.85rem;padding:.4rem .65rem;border-radius:8px}
+  .pages a:hover{color:var(--ink);background:var(--accent-soft)}
+  .pages a[aria-current="page"]{color:var(--accent);background:var(--accent-soft);font-weight:600}
+  @media (max-width:760px){.pages{border-right:none;padding-right:0}}
+
+  .btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:.4rem .75rem;font-size:.85rem}
+  .btn:hover:not(:disabled){border-color:var(--accent)}
+  .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .btn.ghost{background:none}
+  a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+
+  .layout{display:grid;grid-template-columns:300px 1fr;align-items:start}
+  body.side-hidden .layout{grid-template-columns:1fr}
+  body.side-hidden aside{display:none}
+  aside{border-right:1px solid var(--line);padding:1rem;background:var(--panel);overflow:auto;
+    position:sticky;top:3.2rem;height:calc(100vh - 3.2rem)}
+  aside h2{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:.2rem 0 .6rem}
+  #beliefList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.2rem}
+  .bitem{width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:8px;
+    padding:.5rem .6rem;display:flex;gap:.5rem;align-items:flex-start}
+  .bitem:hover{background:var(--accent-soft)}
+  .bitem.active{background:var(--accent-soft);border-color:var(--accent)}
+  .bitem .num{color:var(--muted);min-width:1.4rem;font-size:.85rem;padding-top:.1rem;font-variant-numeric:tabular-nums}
+  .bitem .txt{display:flex;flex-direction:column;flex:1}
+  .bitem .cat{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .bitem .bl{font-size:.86rem}
+  .bitem .done{color:var(--accent);font-size:.85rem;padding-top:.1rem}
+  .custom{margin-top:1.2rem;display:flex;flex-direction:column;gap:.4rem}
+  .custom label{font-size:.8rem;color:var(--muted)}
+  .custom .row{display:flex;gap:.4rem}
+  .privacy{font-size:.75rem;color:var(--muted);margin-top:.8rem}
+  .sidefoot{margin-top:1.2rem;border-top:1px solid var(--line);padding-top:.8rem}
+
+  main{padding:2rem clamp(1rem,4vw,4rem);display:flex;justify-content:center}
+  .stage{width:100%;max-width:900px}
+  .steps{display:flex;gap:.4rem;margin-bottom:1.2rem;flex-wrap:wrap}
+  .step{flex:1;min-width:120px;border:none;background:none;padding:.45rem 0 0;border-top:3px solid var(--line);
+    text-align:left;font-size:.78rem;color:var(--muted)}
+  .step.done{border-color:var(--accent-mid)}
+  .step.on{border-color:var(--accent);color:var(--ink);font-weight:600}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(1.2rem,3vw,2.4rem)}
+  .eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);font-weight:600;margin:0 0 .5rem}
+  .card h2{font-size:1.55rem;margin:0 0 .4rem;line-height:1.25}
+  .card h3{font-size:1.15rem;margin:1.6rem 0 .3rem}
+  .quote{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:clamp(1.7rem,3.4vw,2.4rem);
+    line-height:1.25;margin:.4rem 0 1.4rem}
+  .quote.small{font-size:1.1rem;color:var(--muted);margin:0 0 1rem}
+  .lead{color:var(--muted);margin:0 0 1rem}
+  .rate{margin:1.2rem 0;padding:1rem 1.1rem;border-radius:12px;background:var(--bg)}
+  .rate label{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font-weight:600;margin-bottom:.3rem}
+  .rate output{font-variant-numeric:tabular-nums;font-size:1.7rem;color:var(--accent);min-width:4ch;text-align:right}
+  input[type=range]{width:100%;accent-color:var(--accent);height:1.8rem;margin:0}
+  .scale{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted)}
+  .chips{display:flex;flex-direction:column;gap:.45rem;margin:.6rem 0 1rem}
+  .chip{display:flex;gap:.75rem;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--panel);
+    border-radius:10px;padding:.7rem .85rem;font-size:1.02rem}
+  .chip:hover{border-color:var(--accent-mid)}
+  .chip .box{flex:none;width:1.15rem;height:1.15rem;border:2px solid var(--muted);border-radius:5px;margin-top:.22rem;
+    display:grid;place-items:center;font-size:.72rem;line-height:1}
+  .chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .chip[aria-pressed="true"] .box{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .ownlist{list-style:none;padding:0;margin:.4rem 0 .6rem;display:flex;flex-direction:column;gap:.45rem}
+  .ownlist li{display:flex;justify-content:space-between;align-items:center;gap:.6rem;border:1px dashed var(--accent);
+    border-radius:10px;padding:.6rem .85rem;background:var(--accent-soft);font-size:1.02rem}
+  .x{border:none;background:none;font-size:1.25rem;color:var(--muted);line-height:1;padding:0 .2rem}
+  .addrow{display:flex;gap:.5rem}
+  input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);
+    border-radius:10px;padding:.6rem .75rem}
+  textarea{min-height:5.5rem;resize:vertical}
+  input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .field{margin:1rem 0}
+  .field > label{display:block;font-weight:600;margin-bottom:.35rem}
+  details.example{border-left:3px solid var(--accent);padding:.45rem .9rem;margin:.5rem 0 .8rem;background:var(--accent-soft);
+    border-radius:0 10px 10px 0}
+  details.example summary{cursor:pointer;font-size:.85rem;color:var(--accent);font-weight:600}
+  details.example p{margin:.45rem 0}
+  .tally{margin-top:1.2rem;padding:.8rem 1rem;border-radius:10px;background:var(--bg);color:var(--muted)}
+  .tally strong{color:var(--ink)}
+  .compare{display:flex;gap:.6rem;flex-wrap:wrap;margin:.4rem 0 0}
+  .pill{padding:.3rem .75rem;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:.92rem}
+  .nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:1.2rem}
+  .nav .pos{color:var(--muted);font-size:.85rem}
+  .hint{font-size:.8rem;color:var(--muted);margin-top:1.4rem}
+  .intro ol{padding-left:1.3rem;margin:.6rem 0 1.2rem}
+  .intro li{margin:.3rem 0}
+
+  .summary section{border-top:1px solid var(--line);padding:1.1rem 0}
+  .summary h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:1.25rem;margin:0 0 .7rem;font-weight:600}
+  .summary dl{display:grid;grid-template-columns:minmax(130px,210px) 1fr;gap:.4rem 1rem;margin:0}
+  .summary dt{color:var(--muted);font-size:.85rem;padding-top:.1rem}
+  .summary dd{margin:0;white-space:pre-wrap}
+  .summary dd ul{margin:0;padding-left:1.1rem;white-space:normal}
+  .summary-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin:.4rem 0 1rem}
+  .empty{color:var(--muted)}
+
+  @media (max-width:760px){
+    .layout{grid-template-columns:1fr}
+    aside{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line)}
+    .summary dl{grid-template-columns:1fr}
+  }
+  @media print{
+    :root,[data-theme="dark"]{--bg:#fff;--panel:#fff;--ink:#000;--muted:#444;--line:#ccc;--accent:#000;--accent-soft:#fff}
+    .top,aside,.nav,.steps,.summary-actions,.hint{display:none !important}
+    .layout{display:block}
+    main{padding:0}
+    .card{border:none;padding:0}
+  }
+</style>
+<meta name="robots" content="index,follow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="worksheets.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <a class="home-link" href="../index.html" title="R3 Psychology home" aria-label="R3 Psychology home">R3</a>
+    <button class="btn ghost" id="btnSide" title="Show or hide the belief list (S)" aria-label="Show or hide the belief list">☰</button>
+    <h1>Challenging Self-Defeating Beliefs</h1>
+  </div>
+  <nav class="tools" aria-label="Tools">
+    <span class="pages">
+      <a href="cbt.html">CBT explained</a>
+      <a href="challenging-self-defeating-beliefs.html" aria-current="page">Self-defeating beliefs</a>
+      <a href="lifetraps.html">Lifetraps</a>
+    </span>
+    <button class="btn" id="btnSummary">Session summary</button>
+    <button class="btn" id="btnSmaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="btnLarger" aria-label="Larger text">A+</button>
+    <button class="btn" id="btnTheme">Dark mode</button>
+    <button class="btn" id="btnFull" title="Full screen (F)">Full screen</button>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside id="side" aria-label="Beliefs">
+    <h2>Beliefs</h2>
+    <ol id="beliefList"></ol>
+    <form class="custom" id="customForm" autocomplete="off">
+      <label for="customInput">Add the client's own belief</label>
+      <div class="row">
+        <input type="text" id="customInput" placeholder="e.g. I have to cope on my own">
+        <button class="btn" type="submit">Add</button>
+      </div>
+    </form>
+    <div class="sidefoot">
+      <button class="btn ghost" id="btnReset">Clear session</button>
+      <p class="privacy">Nothing is saved. Closing or reloading this file clears everything entered, so copy or download the summary first if you need it.</p>
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<script>
+const BELIEFS = [
+  { id:"b1", cat:"Perfectionism", belief:"I must be perfect, or I'm a failure.",
+    alt:"I can aim high and still accept that mistakes are part of doing anything worthwhile. What I do is not the same as who I am.",
+    benefits:["Pushes me to keep high standards","Can lead to careful, high-quality work","Gives a sense of control"],
+    costs:["Constant pressure and anxiety","Procrastination, because starting feels risky","Rarely feeling satisfied, even after a success","Avoiding new things I might not be good at straight away","Harsh self-criticism and burnout"],
+    worst:"I make a noticeable mistake and other people see it.",
+    cope:"It would be uncomfortable, but most mistakes can be fixed and people usually forget them quickly. I can own it, correct it and take the lesson into next time." },
+  { id:"b2", cat:"Approval", belief:"If someone disapproves of me, I'm not good enough.",
+    alt:"I'd like people to approve of me, but nobody is liked by everyone. Someone's disapproval tells me about their view, not my worth.",
+    benefits:["Makes me considerate and tuned in to others","Helps me avoid conflict in the short term"],
+    costs:["People-pleasing and difficulty saying no","Building resentment","Losing touch with what I want and value","Other people's moods end up controlling mine"],
+    worst:"Someone I respect clearly dislikes or criticises me.",
+    cope:"It would hurt, but I would still have my other relationships and my values. I can check whether their feedback has anything useful in it, take what fits and let go of the rest." },
+  { id:"b3", cat:"Achievement", belief:"My worth depends on what I achieve.",
+    alt:"Achievements are satisfying, but my worth as a person doesn't rise and fall with my results.",
+    benefits:["Strong motivation and productivity","Recognition and rewards from success"],
+    costs:["Self-esteem that is fragile and always on the line","Setbacks feel devastating rather than disappointing","Difficulty resting or enjoying downtime","Relationships and health get neglected","Success can feel empty, or quickly replaced by the next goal"],
+    worst:"I fail at something important, like an exam, a promotion or a business.",
+    cope:"It would be genuinely disappointing. I could try again, change direction or learn what went wrong, and I would still have my relationships, values and other strengths." },
+  { id:"b4", cat:"Love", belief:"If I'm not loved, I can't be happy or worthwhile.",
+    alt:"Love and connection matter a lot to me, but I can live a meaningful life and treat myself with respect whether or not I'm in a relationship.",
+    benefits:["I value relationships and put effort into them"],
+    costs:["Strong fear of being alone","Staying in relationships that aren't good for me","Jealousy, clinginess or constant need for reassurance","Neglecting my own interests, friendships and needs"],
+    worst:"A relationship ends, or I'm single for a long time.",
+    cope:"The grief would be real. I could lean on friends and family, return to things I enjoy and remember that many people build full, happy lives while single." },
+  { id:"b5", cat:"Self-sacrifice", belief:"I should always put others' needs before my own.",
+    alt:"Caring for others matters, and so do my needs. Looking after myself means I can keep caring for others without burning out.",
+    benefits:["Others see me as kind and reliable","I avoid feeling guilty or selfish","Things run smoothly in the short term"],
+    costs:["Exhaustion and resentment","Being taken for granted","Others don't know what I need, so I rarely get it","Relationships become one-sided"],
+    worst:"I say no and someone is disappointed or annoyed with me.",
+    cope:"Their disappointment would be uncomfortable but bearable, and usually brief. Healthy relationships can survive a “no”, and some may even improve when I'm more honest." },
+  { id:"b6", cat:"Fear of failure", belief:"If I make a mistake, people will reject me.",
+    alt:"Everyone makes mistakes. Most people respond with understanding, and how I handle a mistake matters more than the mistake itself.",
+    benefits:["Makes me careful and conscientious"],
+    costs:["Hiding mistakes, which often makes them worse","Getting defensive when given feedback","Avoiding challenges and not asking questions","Learning more slowly"],
+    worst:"Someone reacts harshly to a mistake I've made.",
+    cope:"One person's reaction isn't everyone's. I can apologise where it's appropriate, repair what I can and learn from it. If someone rejects me over one mistake, that says something about the relationship too." },
+  { id:"b7", cat:"Inferiority", belief:"I'm fundamentally different from or worse than other people.",
+    alt:"I have strengths and weaknesses, like everyone. Comparing how I feel inside with how others look on the outside isn't a fair comparison.",
+    benefits:["Can keep me humble and hard-working","Lower expectations can feel like protection from disappointment"],
+    costs:["Shame and isolation","Not trying, because “what's the point?”","Dismissing compliments and successes","Reading neutral events as proof that I don't measure up"],
+    worst:"I find out I really am worse than others at something that matters to me.",
+    cope:"Being less skilled at something is not the same as being worth less as a person. Skills can be learned, and everyone is behind others in some areas." },
+  { id:"b8", cat:"Emotional suppression", belief:"If I show weakness or ask for help, people will think less of me.",
+    alt:"Asking for help is a normal, healthy part of being human. People often feel closer to those who are open with them.",
+    benefits:["I'm self-reliant and seen as capable","I avoid feeling exposed or vulnerable"],
+    costs:["Loneliness and isolation","Problems grow because I deal with them alone","Emotions build up until they spill over","Others can't support me because they don't know what's going on","Relationships stay on the surface"],
+    worst:"I open up and someone responds dismissively.",
+    cope:"That would sting, but it tells me about that person's capacity, not my worth. I can choose more carefully who I confide in, and keep reaching out to people who respond well." },
+  { id:"b9", cat:"Frustration tolerance", belief:"Things should go the way I expect, and it's unbearable when they don't.",
+    alt:"I'd prefer things to go my way, and it's frustrating when they don't, but I can stand it and still respond well.",
+    benefits:["Clear expectations","Motivation to push for fairness and good outcomes"],
+    costs:["Frequent anger, frustration and stress","Giving up when things get hard","Rigid thinking and more conflict with others","Avoiding tasks that are boring or uncomfortable"],
+    worst:"An important plan falls through completely.",
+    cope:"It would be disappointing and inconvenient, but not unbearable. I've handled setbacks before. I can let myself feel frustrated, then work out the next best option." },
+  { id:"b10", cat:"Hopelessness", belief:"I can't change. This is just how I am.",
+    alt:"Change is often slow and uneven, but people can and do change, especially with regular practice.",
+    benefits:["Protects me from the disappointment of trying and failing","Saves effort in the short term"],
+    costs:["I stop trying, so nothing changes, which seems to prove the belief","Low mood and a sense of being stuck","Missing out on things that could improve my life"],
+    worst:"I put in the effort and progress is slower than I hoped.",
+    cope:"Slow progress is still progress, and setbacks are a normal part of change. I can adjust my approach with support, and notice small steps forward rather than waiting for big ones." }
+];
+const BUILT_IN = BELIEFS.length;
+const STEPS = ["The belief","What it does for me","What it costs me","Worst case","A more helpful belief"];
+
+const sessions = {};
+let view = "intro";      // intro | work | summary
+let currentId = null;
+let step = 0;
+let scale = 1;
+let customCount = 0;
+let resetArmed = false;
+
+const $ = (sel) => document.querySelector(sel);
+function h(tag, attrs = {}, ...kids){
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)){
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat(Infinity)){
+    if (kid == null || kid === false || kid === "") continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+const byId = (id) => BELIEFS.find(b => b.id === id);
+const q = (t) => `“${t}”`;
+function getS(id){
+  if (!sessions[id]) sessions[id] = { before:null, benefits:new Set(), costs:new Set(), ownBenefits:[], ownCosts:[],
+    worst:"", likely:null, cope:"", alt:"", afterOld:null, afterNew:null };
+  return sessions[id];
+}
+function hasData(id){
+  const x = sessions[id];
+  if (!x) return false;
+  return x.before != null || x.benefits.size > 0 || x.costs.size > 0 || x.ownBenefits.length > 0 || x.ownCosts.length > 0 ||
+    x.worst.trim() !== "" || x.cope.trim() !== "" || x.alt.trim() !== "" || x.likely != null || x.afterOld != null || x.afterNew != null;
+}
+const anyData = () => BELIEFS.some(b => hasData(b.id));
+const todayStr = () => new Date().toLocaleDateString("en-AU", { day:"numeric", month:"long", year:"numeric" });
+
+/* ---------- rendering ---------- */
+function render(){
+  renderSidebar();
+  const main = $("#main");
+  main.replaceChildren(view === "intro" ? renderIntro() : view === "summary" ? renderSummary() : renderWork());
+  $("#btnSummary").classList.toggle("primary", view === "summary");
+}
+function renderSidebar(){
+  const list = $("#beliefList");
+  list.replaceChildren(...BELIEFS.map((b, i) =>
+    h("li", {}, h("button", { class:"bitem" + (view === "work" && currentId === b.id ? " active" : ""),
+        "aria-current": view === "work" && currentId === b.id ? "true" : null, onclick:() => openBelief(b.id) },
+      h("span", { class:"num" }, String(i + 1)),
+      h("span", { class:"txt" }, h("span", { class:"cat" }, b.cat), h("span", { class:"bl" }, b.belief)),
+      hasData(b.id) ? h("span", { class:"done", title:"Worked on this session" }, "✓") : null))));
+}
+function renderIntro(){
+  return h("div", { class:"stage" }, h("article", { class:"card intro" },
+    h("p", { class:"eyebrow" }, "Cognitive Behavioural Therapy worksheet"),
+    h("h2", {}, "Working with self-defeating beliefs"),
+    h("p", {}, "Self-defeating beliefs are rules we live by that feel true but keep us stuck. We'll take one belief at a time through five steps:"),
+    h("ol", {},
+      h("li", {}, "Rate how strongly you believe it."),
+      h("li", {}, "Look at what the belief does for you."),
+      h("li", {}, "Look at what it costs you."),
+      h("li", {}, "Face the worst case, and how you would cope."),
+      h("li", {}, "Build a more helpful belief, then re-rate both.")),
+    h("p", { class:"lead" }, "There are no right answers. Your own examples matter most."),
+    h("button", { class:"btn primary", onclick:() => openBelief(BELIEFS[0].id) }, "Start with belief 1"),
+    h("p", { class:"hint" }, "Or choose any belief from the list. Shortcuts: ← → move between steps · F full screen · S show or hide the list.")));
+}
+function renderWork(){
+  const b = byId(currentId), x = getS(b.id), idx = BELIEFS.indexOf(b);
+  const steps = h("div", { class:"steps" }, STEPS.map((name, i) =>
+    h("button", { class:"step" + (i === step ? " on" : "") + (i < step ? " done" : ""), "aria-current": i === step ? "step" : null,
+      onclick:() => goStep(i) }, `${i + 1}. ${name}`)));
+  const card = h("article", { class:"card" }, h("p", { class:"eyebrow" }, `Belief ${idx + 1} · ${b.cat}`), stepContent(b, x));
+  const last = step === STEPS.length - 1;
+  const nav = h("div", { class:"nav" },
+    h("button", { class:"btn", disabled: step === 0, onclick:prev }, "← Back"),
+    h("span", { class:"pos" }, `Step ${step + 1} of ${STEPS.length}`),
+    last ? h("button", { class:"btn primary", onclick:() => { view = "summary"; render(); window.scrollTo(0, 0); } }, "Finish: see summary")
+         : h("button", { class:"btn primary", onclick:next }, "Next →"));
+  return h("div", { class:"stage" }, steps, card, nav);
+}
+function stepContent(b, x){
+  const small = h("p", { class:"quote small" }, q(b.belief));
+  switch (step){
+    case 0: return [
+      h("p", { class:"quote" }, q(b.belief)),
+      h("p", { class:"lead" }, "When you think about it honestly, how strongly do you believe this right now?"),
+      slider("How strongly I believe it", "before", x, "Not at all", "Completely")
+    ];
+    case 1: return [
+      small,
+      h("h2", {}, "What does this belief do for you?"),
+      h("p", { class:"lead" }, "Beliefs usually stick around because they give us something. Mark any that fit, and add your own."),
+      chips(b.benefits, x.benefits),
+      ownList(x.ownBenefits, "Add another benefit", "ownBen")
+    ];
+    case 2: return [
+      small,
+      h("h2", {}, "What does it cost you?"),
+      h("p", { class:"lead" }, "Now the other side. What does holding this belief cost you, day to day?"),
+      chips(b.costs, x.costs),
+      ownList(x.ownCosts, "Add another cost", "ownCost"),
+      h("div", { class:"tally", id:"tally" }, tallyNodes(x))
+    ];
+    case 3: return [
+      small,
+      h("h2", {}, "The worst-case scenario"),
+      h("p", { class:"lead" }, "If you let go of this belief, what are you afraid would happen?"),
+      example(b.worst),
+      area("What I'm afraid would happen", "worst", x, "In your own words…"),
+      slider("How likely is that, realistically?", "likely", x, "Almost impossible", "Certain"),
+      h("h3", {}, "If it did happen, how would you cope?"),
+      example(b.cope),
+      area("How I would cope", "cope", x, "What you would do, who could help, what you'd still have…")
+    ];
+    case 4: return [
+      small,
+      h("h2", {}, "A more helpful belief"),
+      h("p", { class:"lead" }, "A balanced belief keeps what's useful in the old one, without the extremes. It needs to feel believable, not just positive."),
+      example(b.alt, (text) => { x.alt = text; const ta = document.getElementById("f_alt"); if (ta){ ta.value = text; ta.focus(); } renderSidebar(); }),
+      area("The new belief, in my own words", "alt", x, "e.g. I'd prefer… but I can…"),
+      h("h3", {}, "Re-rate both beliefs"),
+      slider("How strongly I now believe the old belief", "afterOld", x, "Not at all", "Completely", updateCompare),
+      slider("How strongly I believe the new belief", "afterNew", x, "Not at all", "Completely", updateCompare),
+      h("div", { class:"compare", id:"compare" }, compareNodes(x))
+    ];
+  }
+}
+
+/* ---------- components ---------- */
+function slider(label, key, x, lo, hi, after){
+  const id = "r_" + key;
+  const out = h("output", { for:id }, x[key] == null ? "—" : x[key] + "%");
+  const inp = h("input", { type:"range", id, min:"0", max:"100", step:"5" });
+  inp.value = x[key] == null ? 50 : x[key];
+  const set = () => { x[key] = +inp.value; out.textContent = x[key] + "%"; renderSidebar(); if (after) after(); };
+  inp.addEventListener("input", set);
+  inp.addEventListener("pointerup", () => { if (x[key] == null) set(); });
+  inp.addEventListener("keyup", (e) => { if (x[key] == null && (e.key === "Enter" || e.key === " ")) set(); });
+  return h("div", { class:"rate" }, h("label", { for:id }, h("span", {}, label), out), inp,
+    h("div", { class:"scale" }, h("span", {}, "0% · " + lo), h("span", {}, hi + " · 100%")));
+}
+function chips(items, set){
+  if (!items.length) return null;
+  return h("div", { class:"chips" }, items.map((text, i) => {
+    const box = h("span", { class:"box", "aria-hidden":"true" }, set.has(i) ? "✓" : "");
+    const btn = h("button", { class:"chip", "aria-pressed": String(set.has(i)) }, box, h("span", {}, text));
+    btn.addEventListener("click", () => {
+      if (set.has(i)) set.delete(i); else set.add(i);
+      const on = set.has(i);
+      btn.setAttribute("aria-pressed", String(on));
+      box.textContent = on ? "✓" : "";
+      renderSidebar(); updateTally();
+    });
+    return btn;
+  }));
+}
+function ownList(arr, placeholder, inputId){
+  const inp = h("input", { type:"text", id:inputId, placeholder, "aria-label":placeholder });
+  const add = () => {
+    const v = inp.value.trim();
+    if (!v) return;
+    arr.push(v); render();
+    const n = document.getElementById(inputId); if (n) n.focus();
+  };
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter"){ e.preventDefault(); add(); } });
+  return h("div", {},
+    arr.length ? h("ul", { class:"ownlist" }, arr.map((t, i) => h("li", {}, h("span", {}, t),
+      h("button", { class:"x", "aria-label":"Remove " + t, onclick:() => { arr.splice(i, 1); render(); } }, "×")))) : null,
+    h("div", { class:"addrow" }, inp, h("button", { class:"btn", onclick:add }, "Add")));
+}
+function area(label, key, x, placeholder){
+  const id = "f_" + key;
+  const ta = h("textarea", { id, placeholder });
+  ta.value = x[key] || "";
+  ta.addEventListener("input", () => { x[key] = ta.value; renderSidebar(); });
+  return h("div", { class:"field" }, h("label", { for:id }, label), ta);
+}
+function example(text, onUse){
+  if (!text) return null;
+  return h("details", { class:"example" }, h("summary", {}, "Show an example"),
+    h("p", {}, text),
+    onUse ? h("button", { class:"btn", onclick:() => onUse(text) }, "Use this wording") : null);
+}
+function tallyNodes(x){
+  const nb = x.benefits.size + x.ownBenefits.length, nc = x.costs.size + x.ownCosts.length;
+  return [h("strong", {}, `${nb} benefit${nb === 1 ? "" : "s"} · ${nc} cost${nc === 1 ? "" : "s"} marked.`),
+    " It isn't about the count. Weighing them up, does this belief help you more than it hurts you?"];
+}
+function updateTally(){
+  const el = document.getElementById("tally");
+  if (el && currentId) el.replaceChildren(...tallyNodes(getS(currentId)));
+}
+function compareNodes(x){
+  const out = [];
+  if (x.before != null && x.afterOld != null) out.push(h("span", { class:"pill" }, `Old belief: ${x.before}% → ${x.afterOld}%`));
+  else if (x.before != null) out.push(h("span", { class:"pill" }, `Old belief at start: ${x.before}%`));
+  if (x.afterNew != null) out.push(h("span", { class:"pill" }, `New belief: ${x.afterNew}%`));
+  return out;
+}
+function updateCompare(){
+  const el = document.getElementById("compare");
+  if (el && currentId) el.replaceChildren(...compareNodes(getS(currentId)));
+}
+
+/* ---------- summary ---------- */
+function summaryRows(b){
+  const x = getS(b.id), rows = [], pct = (v) => v + "%";
+  if (x.before != null) rows.push(["Belief at start", pct(x.before)]);
+  const ben = [...[...x.benefits].sort((a, c) => a - c).map(i => b.benefits[i]), ...x.ownBenefits];
+  if (ben.length) rows.push(["What it does for me", ben]);
+  const cos = [...[...x.costs].sort((a, c) => a - c).map(i => b.costs[i]), ...x.ownCosts];
+  if (cos.length) rows.push(["What it costs me", cos]);
+  if (x.worst.trim()) rows.push(["Worst case", x.worst.trim()]);
+  if (x.likely != null) rows.push(["How likely", pct(x.likely)]);
+  if (x.cope.trim()) rows.push(["How I'd cope", x.cope.trim()]);
+  if (x.alt.trim()) rows.push(["More helpful belief", x.alt.trim()]);
+  if (x.afterOld != null) rows.push(["Old belief at end", pct(x.afterOld)]);
+  if (x.afterNew != null) rows.push(["New belief at end", pct(x.afterNew)]);
+  return rows;
+}
+function renderSummary(){
+  const worked = BELIEFS.filter(b => hasData(b.id));
+  const sections = worked.map(b => h("section", {},
+    h("h3", {}, `${BELIEFS.indexOf(b) + 1}. ${q(b.belief)}`),
+    h("dl", {}, summaryRows(b).map(([k, v]) => [h("dt", {}, k),
+      h("dd", {}, Array.isArray(v) ? h("ul", {}, v.map(t => h("li", {}, t))) : v)]))));
+  return h("div", { class:"stage" }, h("article", { class:"card summary" },
+    h("p", { class:"eyebrow" }, "Session summary"),
+    h("h2", {}, "Challenging Self-Defeating Beliefs"),
+    h("p", { class:"lead" }, todayStr()),
+    worked.length ? h("div", { class:"summary-actions" },
+      h("button", { class:"btn primary", id:"btnCopy", onclick:copySummary }, "Copy as text"),
+      h("button", { class:"btn", onclick:downloadSummary }, "Download .txt"),
+      h("button", { class:"btn", onclick:() => window.print() }, "Print")) : null,
+    worked.length ? sections : h("p", { class:"empty" }, "Nothing entered yet. Choose a belief from the list to begin.")));
+}
+function summaryText(){
+  const lines = ["Challenging Self-Defeating Beliefs: session summary", todayStr(), ""];
+  BELIEFS.filter(b => hasData(b.id)).forEach(b => {
+    lines.push(`${BELIEFS.indexOf(b) + 1}. ${q(b.belief)}`);
+    summaryRows(b).forEach(([k, v]) => {
+      if (Array.isArray(v)){ lines.push(k + ":"); v.forEach(t => lines.push("  - " + t)); }
+      else lines.push(`${k}: ${v}`);
+    });
+    lines.push("");
+  });
+  return lines.join("\n");
+}
+async function copySummary(){
+  const text = summaryText(), btn = document.getElementById("btnCopy");
+  let ok = true;
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = h("textarea", {}); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.append(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+    ta.remove();
+  }
+  if (btn){ btn.textContent = ok ? "Copied" : "Copy failed: use Download"; setTimeout(() => { btn.textContent = "Copy as text"; }, 1800); }
+}
+function downloadSummary(){
+  const d = new Date(), iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const url = URL.createObjectURL(new Blob([summaryText()], { type:"text/plain;charset=utf-8" }));
+  const a = h("a", { href:url, download:`belief-worksheet-${iso}.txt` });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ---------- navigation & tools ---------- */
+function openBelief(id){ view = "work"; currentId = id; step = 0; render(); window.scrollTo(0, 0); }
+function goStep(i){ step = Math.max(0, Math.min(STEPS.length - 1, i)); render(); window.scrollTo(0, 0); }
+function next(){ if (step < STEPS.length - 1) goStep(step + 1); }
+function prev(){ if (step > 0) goStep(step - 1); }
+function toggleSide(){ document.body.classList.toggle("side-hidden"); }
+function toggleFull(){
+  if (!document.fullscreenElement){ if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); }
+  else if (document.exitFullscreen) document.exitFullscreen();
+}
+function setTheme(t){
+  document.documentElement.setAttribute("data-theme", t);
+  $("#btnTheme").textContent = t === "dark" ? "Light mode" : "Dark mode";
+}
+function setScale(s){ scale = Math.round(Math.max(0.8, Math.min(1.7, s)) * 10) / 10; document.documentElement.style.setProperty("--scale", scale); }
+
+$("#btnSide").addEventListener("click", toggleSide);
+$("#btnSummary").addEventListener("click", () => { view = "summary"; render(); window.scrollTo(0, 0); });
+$("#btnSmaller").addEventListener("click", () => setScale(scale - 0.1));
+$("#btnLarger").addEventListener("click", () => setScale(scale + 0.1));
+$("#btnTheme").addEventListener("click", () => setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+$("#btnFull").addEventListener("click", toggleFull);
+document.addEventListener("fullscreenchange", () => { $("#btnFull").textContent = document.fullscreenElement ? "Exit full screen" : "Full screen"; });
+
+$("#customForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const inp = $("#customInput");
+  const v = inp.value.trim().replace(/^["“']+|["”']+$/g, "").trim();
+  if (!v) return;
+  const id = "c" + (++customCount);
+  BELIEFS.push({ id, cat:"Client's own", belief:v, alt:"", benefits:[], costs:[], worst:"", cope:"" });
+  inp.value = "";
+  openBelief(id);
+});
+
+$("#btnReset").addEventListener("click", (e) => {
+  const btn = e.currentTarget;
+  if (!resetArmed){
+    resetArmed = true; btn.textContent = "Click again to clear everything";
+    setTimeout(() => { resetArmed = false; btn.textContent = "Clear session"; }, 3000);
+    return;
+  }
+  resetArmed = false; btn.textContent = "Clear session";
+  Object.keys(sessions).forEach(k => delete sessions[k]);
+  BELIEFS.splice(BUILT_IN);
+  customCount = 0; view = "intro"; currentId = null; step = 0;
+  render();
+});
+
+document.addEventListener("keydown", (e) => {
+  const tag = e.target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "ArrowRight" && view === "work") next();
+  else if (e.key === "ArrowLeft" && view === "work") prev();
+  else if (e.key === "f" || e.key === "F") toggleFull();
+  else if (e.key === "s" || e.key === "S") toggleSide();
+});
+window.addEventListener("beforeunload", (e) => { if (window.Clinician && window.Clinician.isClean()) return; if (anyData()){ e.preventDefault(); e.returnValue = ""; } });
+
+setTheme(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+render();
+
+/* ---------- save hooks (used by clinician.js) ---------- */
+window.Worksheet = {
+  key: "beliefs",
+  title: "Challenging Self-Defeating Beliefs",
+  hasData: () => anyData(),
+  getState(){
+    const s = {};
+    for (const [id, x] of Object.entries(sessions)) if (hasData(id))
+      s[id] = { ...x, benefits:[...x.benefits], costs:[...x.costs], ownBenefits:[...x.ownBenefits], ownCosts:[...x.ownCosts] };
+    return { v:1, custom: BELIEFS.slice(BUILT_IN).map(b => ({ id:b.id, belief:b.belief })), sessions:s };
+  },
+  setState(d){
+    Object.keys(sessions).forEach(k => delete sessions[k]);
+    BELIEFS.splice(BUILT_IN); customCount = 0;
+    (d && d.custom || []).forEach(c => {
+      BELIEFS.push({ id:c.id, cat:"Client's own", belief:c.belief, alt:"", benefits:[], costs:[], worst:"", cope:"" });
+      customCount = Math.max(customCount, parseInt(String(c.id).slice(1), 10) || 0);
+    });
+    for (const [id, x] of Object.entries(d && d.sessions || {})){
+      if (!byId(id)) continue;
+      Object.assign(getS(id), x, { benefits:new Set(x.benefits || []), costs:new Set(x.costs || []),
+        ownBenefits:[...(x.ownBenefits || [])], ownCosts:[...(x.ownCosts || [])] });
+    }
+    view = anyData() ? "summary" : "intro"; currentId = null; step = 0;
+    render(); window.scrollTo(0, 0);
+  },
+  summary: () => summaryText()
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js"></script>
+<script src="../shared/auth.js" data-optional></script>
+<script src="clinician.js"></script>
+<script src="../water.js" defer></script>
+</body>
+</html>

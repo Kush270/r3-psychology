@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CBT Explained</title>
+<style>
+  :root{
+    --bg:#f6f4ef; --panel:#fffefb; --ink:#1e2a2d; --muted:#5f6c70; --line:#e2ddd2;
+    --accent:#2c6b66; --accent-mid:#8fb8b3; --accent-soft:#e6f0ee; --on-accent:#ffffff;
+    --c-thought:#2a5b8c; --c-feel:#a8416a; --c-body:#a85d22; --c-act:#2f7d84; --c-sit:#56616d;
+    --good:#3d7a3a; --field:#e6efdc; --grass:#6d9a52; --oldpath:#9c7a54;
+    --scale:1;
+  }
+  [data-theme="dark"]{
+    --bg:#121719; --panel:#1a2124; --ink:#e6ebe9; --muted:#97a5a8; --line:#2b3539;
+    --accent:#73b9b1; --accent-mid:#3f6c68; --accent-soft:#1d3331; --on-accent:#0e1a19;
+    --c-thought:#7fb0e6; --c-feel:#e58bb0; --c-body:#e3a46c; --c-act:#6fc3c9; --c-sit:#a9b4bf;
+    --good:#8fcf86; --field:#1b2a1f; --grass:#5c8a45; --oldpath:#b39373;
+  }
+  *{box-sizing:border-box}
+  html{font-size:calc(17px * var(--scale))}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5;min-height:100vh;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",sans-serif}
+  button{font:inherit;color:inherit;cursor:pointer}
+  button:disabled{opacity:.4;cursor:default}
+
+  .top{display:flex;align-items:center;justify-content:space-between;gap:.6rem 1rem;flex-wrap:wrap;
+    padding:.6rem 1.2rem;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+  .brand{display:flex;align-items:center;gap:.6rem}
+  .brand h1{font-size:1rem;font-weight:600;margin:0}
+  .tools{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+  .pages{display:flex;gap:.25rem;flex-wrap:wrap;margin-right:.4rem;padding-right:.6rem;border-right:1px solid var(--line)}
+  .pages a{color:var(--muted);text-decoration:none;font-size:.85rem;padding:.4rem .65rem;border-radius:8px}
+  .pages a:hover{color:var(--ink);background:var(--accent-soft)}
+  .pages a[aria-current="page"]{color:var(--accent);background:var(--accent-soft);font-weight:600}
+  .btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:.4rem .75rem;font-size:.85rem}
+  .btn:hover:not(:disabled){border-color:var(--accent)}
+  .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .btn.ghost{background:none}
+
+  .layout{display:grid;grid-template-columns:270px 1fr;align-items:start}
+  body.side-hidden .layout{grid-template-columns:1fr}
+  body.side-hidden aside{display:none}
+  aside{border-right:1px solid var(--line);padding:1rem;background:var(--panel);overflow:auto;
+    position:sticky;top:3.2rem;height:calc(100vh - 3.2rem)}
+  aside h2{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:.2rem 0 .6rem}
+  #secList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.2rem}
+  .sitem{width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:8px;padding:.55rem .6rem;display:flex;gap:.6rem;align-items:baseline}
+  .sitem:hover{background:var(--accent-soft)}
+  .sitem.active{background:var(--accent-soft);border-color:var(--accent)}
+  .sitem .num{color:var(--muted);font-size:.85rem;min-width:1.1rem}
+  .sitem .nm{font-size:.92rem}
+  .privacy{font-size:.75rem;color:var(--muted);margin-top:1.2rem;border-top:1px solid var(--line);padding-top:.8rem}
+
+  main{padding:2rem clamp(1rem,4vw,3.5rem);display:flex;justify-content:center}
+  .stage{width:100%;max-width:1000px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(1.2rem,3vw,2.4rem)}
+  .eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);font-weight:600;margin:0 0 .5rem}
+  .card h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:clamp(1.8rem,3.4vw,2.4rem);line-height:1.12;margin:0 0 .8rem}
+  .card h3{font-size:1.1rem;margin:1.4rem 0 .4rem}
+  .card p{margin:.5rem 0;max-width:68ch}
+  .lead{font-size:1.08rem}
+  .muted{color:var(--muted)}
+  .nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:1.2rem}
+  .nav .pos{color:var(--muted);font-size:.85rem}
+
+  .seg{display:inline-flex;flex-wrap:wrap;gap:.3rem;padding:.25rem;border-radius:12px;background:var(--bg);border:1px solid var(--line);margin:.8rem 0 .4rem}
+  .seg button{border:none;background:none;border-radius:9px;padding:.5rem .85rem;font-size:.92rem;min-height:2.4rem}
+  .seg button[aria-pressed="true"]{background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600;color:var(--accent)}
+  .row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.6rem 0}
+
+  .fig{width:100%;max-width:700px;margin:.6rem auto 0}
+  .fig svg{display:block;width:100%;height:auto;overflow:visible}
+  .node{cursor:pointer}
+  .node rect{fill:color-mix(in srgb,var(--n) 11%,var(--panel));stroke:var(--n);stroke-width:2;transition:fill .3s,stroke-width .3s}
+  .node:hover rect{fill:color-mix(in srgb,var(--n) 20%,var(--panel))}
+  .node.hl rect,.node.sel rect{fill:color-mix(in srgb,var(--n) 30%,var(--panel));stroke-width:4}
+  .node:focus{outline:none}
+  .node:focus-visible rect{stroke-dasharray:6 4}
+  .lab{fill:var(--n);font-weight:700;font-size:14px;letter-spacing:.04em}
+  .val{fill:var(--ink);font-size:15.5px}
+  .val.ph{fill:var(--muted);font-style:italic}
+  .arr{stroke:var(--muted);stroke-width:2;fill:none;transition:stroke .3s,stroke-width .3s}
+  .arr.hl{stroke:var(--accent);stroke-width:4}
+  .ah{fill:var(--muted)}
+  .fresh .val{animation:fade .5s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .info{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:12px;background:var(--accent-soft);min-height:3.4rem}
+  .info b{color:var(--accent)}
+  .callout{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:1.25rem;margin:1rem 0 .2rem;padding-left:.9rem;border-left:4px solid var(--accent)}
+
+  .tryGrid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:1.4rem;align-items:start;margin-top:.6rem}
+  .field{margin:.6rem 0}
+  .field label{display:flex;align-items:center;gap:.45rem;font-weight:600;font-size:.92rem;margin-bottom:.25rem}
+  .field label i{width:.65rem;height:.65rem;border-radius:3px;background:var(--n)}
+  textarea{width:100%;font:inherit;font-size:.95rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.5rem .7rem;min-height:2.8rem;resize:vertical}
+  textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .cn{cursor:pointer}
+  .cn rect{fill:var(--panel);stroke:var(--line);stroke-width:2;transition:fill .3s,stroke .3s}
+  .cn.hl rect{stroke:var(--accent);stroke-width:4;fill:var(--accent-soft)}
+  .cn.changed rect{stroke:var(--good)}
+  .cn.changed.hl rect{fill:color-mix(in srgb,var(--good) 18%,var(--panel))}
+  .cn .badge{fill:var(--accent)}
+  .cn.changed .badge{fill:var(--good)}
+  .cn .no{fill:var(--on-accent);font-weight:700;font-size:13px}
+  .cn .t{fill:var(--ink);font-size:15.5px;font-weight:600}
+  .ring{fill:none;stroke:var(--line);stroke-width:3}
+  .ringhead{fill:var(--muted)}
+  .centre{fill:var(--muted);font-size:15px;font-weight:600}
+
+  .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem;margin-top:1rem}
+  .icard{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.35rem}
+  .icard:hover{border-color:var(--accent-mid)}
+  .icard strong{font-size:1.05rem}
+  .icard .more{font-size:.85rem;color:var(--accent);font-weight:600}
+  .icard .ex{display:none;margin-top:.3rem;padding-top:.5rem;border-top:1px dashed var(--line);color:var(--muted)}
+  .icard[aria-expanded="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .icard[aria-expanded="true"] .ex{display:block}
+
+  .rate{margin:1rem 0;padding:1rem 1.1rem;border-radius:12px;background:var(--bg)}
+  .rate label{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font-weight:600;margin-bottom:.3rem}
+  .rate output{font-variant-numeric:tabular-nums;font-size:1.6rem;color:var(--accent)}
+  input[type=range]{width:100%;accent-color:var(--accent);height:1.8rem;margin:0}
+  .pathText{font-weight:600}
+  .ptxt{font-size:15px;font-weight:600;fill:var(--ink)}
+
+  .journey{list-style:none;margin:1.2rem 0 .4rem;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem;position:relative}
+  .journey::before{content:"";position:absolute;left:10%;right:10%;top:1.25rem;height:3px;background:var(--line)}
+  .journey button{position:relative;width:100%;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:.45rem;padding:0 .2rem;text-align:center;font-size:.88rem}
+  .journey .dot{width:2.5rem;height:2.5rem;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:3px solid var(--line);font-weight:700;color:var(--muted);transition:background .3s,border-color .3s}
+  .journey button[aria-pressed="true"] .dot{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .journey button.past .dot{border-color:var(--accent);color:var(--accent)}
+  .journey button[aria-pressed="true"]{font-weight:600}
+  .keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin-top:1.2rem}
+  .keys div{padding:.8rem 1rem;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+  .keys b{display:block;margin-bottom:.15rem}
+
+  @media (max-width:860px){.tryGrid{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:760px){
+    .layout{grid-template-columns:1fr}
+    aside{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line)}
+    .cards,.keys{grid-template-columns:minmax(0,1fr)}
+    .journey{grid-template-columns:minmax(0,1fr);gap:.4rem}
+    .journey::before{left:1.2rem;right:auto;top:0;bottom:0;width:3px;height:auto}
+    .journey button{flex-direction:row;text-align:left}
+    .pages{border-right:none;padding-right:0}
+  }
+  @media (max-width:600px){.fig{overflow-x:auto}.fig svg{min-width:540px}}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+  @media print{
+    .top,aside,.nav,.row,.seg{display:none !important}
+    .layout{display:block} main{padding:0} .card{border:none}
+  }
+</style>
+<meta name="robots" content="index,follow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="worksheets.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <a class="home-link" href="../index.html" title="R3 Psychology home" aria-label="R3 Psychology home">R3</a>
+    <button class="btn ghost" id="btnSide" title="Show or hide the section list (S)" aria-label="Show or hide the section list">☰</button>
+    <h1>CBT explained</h1>
+  </div>
+  <nav class="tools" aria-label="Pages and tools">
+    <span class="pages">
+      <a href="cbt.html" aria-current="page">CBT explained</a>
+      <a href="challenging-self-defeating-beliefs.html">Self-defeating beliefs</a>
+      <a href="lifetraps.html">Lifetraps</a>
+    </span>
+    <button class="btn" id="btnSmaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="btnLarger" aria-label="Larger text">A+</button>
+    <button class="btn" id="btnTheme">Dark mode</button>
+    <button class="btn" id="btnFull" title="Full screen (F)">Full screen</button>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside id="side" aria-label="Sections">
+    <h2>Sections</h2>
+    <ol id="secList"></ol>
+    <p class="privacy">Nothing typed here is saved. Closing, reloading or switching pages clears it, so copy the example first if you want to keep it.</p>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<script>
+{
+const SECTIONS = [
+  { id:"what", title:"What is CBT?" },
+  { id:"try", title:"Try it with your own example" },
+  { id:"cycle", title:"How problems keep going" },
+  { id:"involves", title:"What CBT involves" },
+  { id:"practice", title:"Why regular practice matters" },
+  { id:"expect", title:"What to expect" }
+];
+const NODES = {
+  thought:{ x:320, y:140, label:"THOUGHTS", c:"--c-thought", info:"the words, images or predictions that pop into your mind, often automatically and very fast." },
+  feel:{ x:520, y:270, label:"FEELINGS", c:"--c-feel", info:"emotions such as anxiety, sadness, anger, shame or relief. Usually one or two words." },
+  body:{ x:320, y:400, label:"BODY", c:"--c-body", info:"physical sensations, like a racing heart, a tight chest, tense muscles or tiredness." },
+  act:{ x:120, y:270, label:"ACTIONS", c:"--c-act", info:"what you do, or don't do: avoiding, checking, withdrawing, arguing, or getting on with things." }
+};
+const SIT_INFO = "what was happening. Just the facts, as a camera would record them.";
+const ORDER = ["thought","feel","body","act"];
+const ARROWS = [
+  ["thought","feel","M400,188 C430,200 450,206 470,222"],
+  ["feel","body","M470,318 C450,334 430,340 400,352"],
+  ["body","act","M240,352 C210,340 190,334 170,318"],
+  ["act","thought","M170,222 C190,206 210,200 240,188"]
+];
+const EXAMPLES = {
+  A:{ situation:"A friend hasn't replied to my message", thought:"“They're annoyed with me”", feel:"Anxious, hurt", body:"Tight chest, restless", act:"Avoid them, keep checking my phone" },
+  B:{ situation:"A friend hasn't replied to my message", thought:"“They're probably busy”", feel:"Calm, maybe a bit curious", body:"Relaxed", act:"Get on with my day, check in later" }
+};
+const CYCLE = {
+  base:[
+    { t:"Trigger", d:"Something happens: an invitation, a deadline, a message, a memory. In this example, you're invited to a party." },
+    { t:"“I'll embarrass myself”", d:"The mind predicts danger, quickly and convincingly." },
+    { t:"Anxiety rises", d:"The body joins in: racing heart, churning stomach, a strong urge to escape." }
+  ],
+  avoid:[
+    { t:"Make an excuse, stay home", d:"Avoiding feels like the obvious answer, and it makes sense in the moment." },
+    { t:"Instant relief", d:"Relief arrives straight away, which teaches the brain that avoiding works." },
+    { t:"Fear never gets tested", d:"The prediction is never checked, so next time the fear is just as strong, or stronger. The cycle starts again." }
+  ],
+  brk:[
+    { t:"Go anyway, for an hour", d:"Approach the situation in a manageable step, even while feeling anxious." },
+    { t:"Anxiety rises, then settles", d:"Anxiety usually peaks and then eases on its own if you stay with it." },
+    { t:"Learn “I coped”", d:"You collect evidence that you can cope. The prediction loses its grip, and next time is a little easier." }
+  ]
+};
+const INVOLVES = [
+  { t:"Noticing patterns", d:"We work together to spot the thoughts and behaviours that keep you stuck.", ex:"Noticing that you cancel plans whenever you feel low, and that you feel lower afterwards." },
+  { t:"Testing thoughts", d:"Not “just think positive”. Checking whether a thought is accurate and helpful, and finding a more balanced view.", ex:"“Everyone thinks I'm useless.” What's the evidence for and against? What would I say to a friend who thought this?" },
+  { t:"Trying new behaviours", d:"Small, manageable steps, like gradually facing things you've avoided or rebuilding activities that matter to you.", ex:"A 10-minute walk, or sending the one message you've been putting off." },
+  { t:"Practice between sessions", d:"Much of the change happens in daily life, so you'll try short tasks between sessions.", ex:"Writing down one upsetting thought each day, and how you responded to it." }
+];
+const JOURNEY = [
+  { t:"Getting to know you", d:"We talk about what's been happening, what you'd like to change, and your goals for therapy." },
+  { t:"Making sense of it", d:"Together we map out how your thoughts, feelings, body and actions keep the problem going, using diagrams like the ones in this guide." },
+  { t:"Learning skills", d:"You learn practical tools: noticing and testing thoughts, facing things gradually, solving problems, looking after yourself." },
+  { t:"Practising in daily life", d:"You use the skills between sessions and we review how it went. This is where most change happens." },
+  { t:"Staying well", d:"We plan for setbacks and warning signs, so you can keep using the skills after therapy ends." }
+];
+
+let sec = 0, example = "A", selNode = null, tryMode = "mine", cycleMode = "avoid", cycleStep = 0, practiceN = 0, journeyStage = 0, scale = 1;
+const open = new Set();
+const mine = { situation:"", thought:"", feel:"", body:"", act:"" };
+const alt = { thought:"", feel:"", body:"", act:"" };
+let timer = null;
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
+const wrap = (text, max, lines) => {
+  const words = String(text).split(/\s+/).filter(Boolean), out = [];
+  let cur = "";
+  for (const w of words){
+    if ((cur + " " + w).trim().length > max && cur){ out.push(cur); cur = w; } else cur = (cur + " " + w).trim();
+  }
+  if (cur) out.push(cur);
+  if (out.length > lines){ out.length = lines; out[lines - 1] = out[lines - 1].replace(/\s*\S*$/, "") + "…"; }
+  return out;
+};
+const stopTimer = () => { if (timer){ clearTimeout(timer); timer = null; } };
+const filled = () => Object.values(mine).some(v => v.trim()) || Object.values(alt).some(v => v.trim());
+
+/* ---------- diagrams ---------- */
+function cbtSvg(data, hl, sel, ph){
+  const W = 220, H = 96;
+  const sitLines = data.situation ? wrap(data.situation, 40, 2) : [ph ? "What happened?" : ""];
+  let s = `<svg viewBox="0 0 640 460" role="img" aria-label="Diagram linking situation, thoughts, feelings, body and actions"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  s += `<path class="arr" d="M320,72 L320,90" marker-end="url(#ah)"/>`;
+  for (const [a, b, d] of ARROWS) s += `<path class="arr${hl === a ? " hl" : ""}" d="${d}" marker-start="url(#ah)" marker-end="url(#ah)"/>`;
+  s += `<g class="node${sel === "situation" ? " sel" : ""}" data-k="situation" tabindex="0" role="button" aria-label="Situation" style="--n:var(--c-sit)"><rect x="150" y="4" width="340" height="68" rx="12"/><text class="lab" x="320" y="25" text-anchor="middle">SITUATION</text>`;
+  sitLines.forEach((l, i) => { s += `<text class="val${data.situation ? "" : " ph"}" x="320" y="${45 + i * 18}" text-anchor="middle">${esc(l)}</text>`; });
+  s += `</g>`;
+  for (const k of ORDER){
+    const n = NODES[k], x = n.x - W / 2, y = n.y - H / 2, v = data[k];
+    const lines = v ? wrap(v, 25, 3) : [ph ? "…" : ""];
+    s += `<g class="node${hl === k ? " hl" : ""}${sel === k ? " sel" : ""}" data-k="${k}" tabindex="0" role="button" aria-label="${n.label.toLowerCase()}" style="--n:var(${n.c})"><rect x="${x}" y="${y}" width="${W}" height="${H}" rx="14"/><text class="lab" x="${n.x}" y="${y + 23}" text-anchor="middle">${n.label}</text>`;
+    lines.forEach((l, i) => { s += `<text class="val${v ? "" : " ph"}" x="${n.x}" y="${y + 46 + i * 19}" text-anchor="middle">${esc(l)}</text>`; });
+    s += `</g>`;
+  }
+  return s + `</svg>`;
+}
+function cycleSvg(){
+  const cx = 320, cy = 245, r = 185, W = 170, H = 70;
+  const items = [...CYCLE.base, ...(cycleMode === "avoid" ? CYCLE.avoid : CYCLE.brk)];
+  let s = `<svg viewBox="0 0 640 490" role="img" aria-label="Six-step cycle diagram"><circle class="ring" cx="${cx}" cy="${cy}" r="${r}"/>`;
+  for (const ang of [-53, 0, 53, 127, 180, 233]){
+    const a = ang * Math.PI / 180, px = cx + r * Math.cos(a), py = cy + r * Math.sin(a), deg = ang + 90;
+    s += `<polygon class="ringhead" points="-8,-7 8,0 -8,7" transform="translate(${px.toFixed(1)},${py.toFixed(1)}) rotate(${deg})"/>`;
+  }
+  s += `<text class="centre" x="${cx}" y="${cy + 5}" text-anchor="middle">${cycleMode === "avoid" ? "The avoidance cycle" : "Breaking the cycle"}</text>`;
+  items.forEach((it, i) => {
+    const a = (-90 + i * 60) * Math.PI / 180, nx = cx + r * Math.cos(a), ny = cy + r * Math.sin(a);
+    const lines = wrap(it.t, 19, 2), changed = cycleMode === "brk" && i >= 3;
+    const lx = nx - W / 2, ty = ny - H / 2;
+    s += `<g class="cn${cycleStep === i + 1 ? " hl" : ""}${changed ? " changed" : ""}" data-i="${i + 1}" tabindex="0" role="button" aria-label="Step ${i + 1}: ${esc(it.t)}"><rect x="${lx.toFixed(1)}" y="${ty.toFixed(1)}" width="${W}" height="${H}" rx="12"/><circle class="badge" cx="${(lx + 4).toFixed(1)}" cy="${(ty + 4).toFixed(1)}" r="12"/><text class="no" x="${(lx + 4).toFixed(1)}" y="${(ty + 8.5).toFixed(1)}" text-anchor="middle">${i + 1}</text>`;
+    lines.forEach((l, j) => { s += `<text class="t" x="${nx.toFixed(1)}" y="${(ny + (lines.length === 1 ? 6 : -3 + j * 19)).toFixed(1)}" text-anchor="middle">${esc(l)}</text>`; });
+    s += `</g>`;
+  });
+  return s + `</svg>`;
+}
+function bez(t, p){ const u = 1 - t; return [0, 1].map(k => u*u*u*p[0][k] + 3*u*u*t*p[1][k] + 3*u*t*t*p[2][k] + t*t*t*p[3][k]); }
+function practiceSvg(){
+  const p = 1 - Math.exp(-practiceN / 12);
+  const OLD = [[70,160],[210,160],[300,70],[570,70]], NEW = [[70,160],[210,160],[300,250],[570,250]];
+  const d = (P) => `M${P[0]} C${P[1]} ${P[2]} ${P[3]}`;
+  let grass = "";
+  const tufts = Math.round(p * 26);
+  for (let i = 0; i < tufts; i++){
+    const t = 0.2 + ((i * 0.618034) % 1) * 0.76, [x, y] = bez(t, OLD), o = (i % 3) - 1;
+    grass += `<path d="M${x - 6 + o},${y + 5} l3,-11 M${x + o},${y + 6} l0,-14 M${x + 6 + o},${y + 5} l-3,-11" stroke="var(--grass)" stroke-width="2.4" stroke-linecap="round" fill="none"/>`;
+  }
+  return `<svg viewBox="0 0 640 320" role="img" aria-label="Two paths: an old habit fading and a new response becoming worn in">
+    <rect x="0" y="0" width="640" height="320" rx="16" fill="var(--field)"/>
+    <path d="${d(OLD)}" stroke="var(--oldpath)" stroke-width="${(4 + 14 * (1 - p)).toFixed(1)}" stroke-opacity="${(0.3 + 0.7 * (1 - p)).toFixed(2)}" fill="none" stroke-linecap="round"/>
+    ${grass}
+    <path d="${d(NEW)}" stroke="var(--accent)" stroke-width="${(3 + 15 * p).toFixed(1)}" stroke-opacity="${(0.35 + 0.65 * p).toFixed(2)}" fill="none" stroke-linecap="round" ${practiceN < 3 ? 'stroke-dasharray="4 10"' : ""}/>
+    <circle cx="70" cy="160" r="20" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+    <text class="ptxt" x="70" y="207" text-anchor="middle">Trigger</text>
+    <circle cx="570" cy="70" r="10" fill="var(--oldpath)" opacity="${(0.4 + 0.6 * (1 - p)).toFixed(2)}"/>
+    <text class="ptxt" x="570" y="42" text-anchor="end">Old habit</text>
+    <circle cx="570" cy="250" r="10" fill="var(--accent)"/>
+    <text class="ptxt" x="570" y="290" text-anchor="end">New response</text>
+  </svg>`;
+}
+function practiceMsg(){
+  const n = practiceN;
+  if (n === 0) return "The new path hardly exists yet. The old one is the automatic route.";
+  if (n < 6) return "Each time still takes effort, and the old path is easier to slip onto. That's normal.";
+  if (n < 15) return "The new path is getting clearer and easier to find.";
+  if (n < 30) return "The new response is starting to feel more natural.";
+  return "The new path is now the easier route, though the old one can reappear under stress. Keep walking it.";
+}
+
+/* ---------- sections ---------- */
+function sectionHTML(id){
+  switch (id){
+    case "what": return `
+      <p class="lead">Cognitive Behavioural Therapy (CBT) is a practical, structured therapy based on a simple idea: our <b>thoughts</b>, <b>feelings</b>, <b>body sensations</b> and <b>actions</b> are all connected, and each one affects the others.</p>
+      <p>Often it's not the situation itself that upsets us most, but how we make sense of it. Switch between the two thoughts below and watch what changes.</p>
+      <div class="seg" role="group" aria-label="Choose a thought">
+        <button data-ex="A" aria-pressed="${example === "A"}">“They're annoyed with me”</button>
+        <button data-ex="B" aria-pressed="${example === "B"}">“They're probably busy”</button>
+      </div>
+      <div class="fig fresh" id="dia">${cbtSvg(EXAMPLES[example], null, selNode, false)}</div>
+      <div class="row"><button class="btn" id="play">▶ Play the cycle</button><span class="muted">Tap any box to learn more about it.</span></div>
+      <div class="info" id="info">${infoText()}</div>
+      <p class="callout">Same situation, a different thought, and everything else changes.</p>`;
+    case "try": {
+      const data = tryMode === "mine" ? mine : { situation:mine.situation, ...alt };
+      const f = (k, label, cvar, ph, src) => `<div class="field" style="--n:var(${cvar})"><label for="t_${k}"><i></i>${label}</label><textarea id="t_${k}" data-k="${k}" data-src="${src}" rows="2" placeholder="${esc(ph)}">${esc((src === "alt" ? alt : mine)[k])}</textarea></div>`;
+      const fields = tryMode === "mine"
+        ? f("situation","Situation","--c-sit","What happened? Just the facts.","mine") + f("thought","Thoughts","--c-thought","What went through your mind?","mine") + f("feel","Feelings","--c-feel","What emotions did you feel?","mine") + f("body","Body","--c-body","What did you notice in your body?","mine") + f("act","Actions","--c-act","What did you do, or not do?","mine")
+        : `<p class="muted">Same situation${mine.situation ? `: <b>${esc(mine.situation)}</b>` : ""}. What's another, more balanced way to see it, and what might follow?</p>` + f("thought","A more balanced thought","--c-thought","e.g. “Maybe they're busy. I'll check in tomorrow.”","alt") + f("feel","How I might feel","--c-feel","","alt") + f("body","What my body might do","--c-body","","alt") + f("act","What I might do instead","--c-act","","alt");
+      return `
+      <p class="lead">Let's map a recent moment when you felt upset. Fill in each box, and the diagram builds as you type.</p>
+      <div class="seg" role="group" aria-label="Choose a view">
+        <button data-try="mine" aria-pressed="${tryMode === "mine"}">My cycle</button>
+        <button data-try="alt" aria-pressed="${tryMode === "alt"}">A more balanced view</button>
+      </div>
+      <div class="tryGrid"><div>${fields}</div><div class="fig" id="dia">${cbtSvg(data, null, null, true)}</div></div>
+      <div class="row"><button class="btn" id="copyTry">Copy as text</button><button class="btn ghost" id="clearTry">Clear</button></div>`;
+    }
+    case "cycle": {
+      const items = [...CYCLE.base, ...(cycleMode === "avoid" ? CYCLE.avoid : CYCLE.brk)];
+      const cur = cycleStep ? items[cycleStep - 1] : null;
+      return `
+      <p class="lead">When we're stressed, low or anxious, we tend to respond in ways that make sense in the moment, like avoiding things, but keep the problem going over time.</p>
+      <div class="seg" role="group" aria-label="Choose a version">
+        <button data-cyc="avoid" aria-pressed="${cycleMode === "avoid"}">The avoidance cycle</button>
+        <button data-cyc="brk" aria-pressed="${cycleMode === "brk"}">Breaking the cycle</button>
+      </div>
+      <div class="fig" id="dia">${cycleSvg()}</div>
+      <div class="row"><button class="btn" id="cPrev" ${cycleStep <= 1 ? "disabled" : ""}>← Previous step</button><button class="btn primary" id="cNext">${cycleStep === 0 ? "Start" : cycleStep >= 6 ? "Start again" : "Next step →"}</button><button class="btn" id="cPlay">▶ Play</button></div>
+      <div class="info">${cur ? `<b>Step ${cycleStep}: ${esc(cur.t)}.</b> ${esc(cur.d)}` : "Press Start to walk through the cycle one step at a time, or tap any step."}</div>`;
+    }
+    case "involves": return `
+      <p class="lead">CBT is collaborative. You're the expert on your life, and I bring the tools. Tap each part to see an example.</p>
+      <div class="cards">${INVOLVES.map((c, i) => `<button class="icard" data-card="${i}" aria-expanded="${open.has(i)}"><strong>${esc(c.t)}</strong><span>${esc(c.d)}</span><span class="ex">For example: ${esc(c.ex)}</span><span class="more">${open.has(i) ? "Hide example" : "Show example"}</span></button>`).join("")}</div>`;
+    case "practice": return `
+      <p class="lead">CBT works a lot like learning a new skill or building fitness. Understanding the ideas in session is only the first step. Real change comes from <b>practising consistently</b>, ideally a little every day.</p>
+      <p>Old patterns have usually built up over many years, so they come back automatically, especially under stress. Each time you practise a new response, it gets a little easier. Move the slider to see the idea.</p>
+      <div class="fig" id="dia">${practiceSvg()}</div>
+      <div class="rate"><label for="pr"><span>Times I've practised the new response</span><output id="prOut">${practiceN}</output></label><input type="range" id="pr" min="0" max="40" step="1" value="${practiceN}"></div>
+      <p class="pathText" id="prMsg">${practiceMsg()}</p>
+      <p class="muted">This is a picture of the idea, not a measurement. Short, regular practice usually helps more than occasional big efforts.</p>`;
+    case "expect": {
+      const j = JOURNEY[journeyStage];
+      return `
+      <p class="lead">CBT usually runs over a set number of sessions focused on your goals. The aim is for you to finish with skills you can keep using on your own. Tap each stage.</p>
+      <ol class="journey">${JOURNEY.map((s, i) => `<li><button data-j="${i}" aria-pressed="${i === journeyStage}" class="${i < journeyStage ? "past" : ""}"><span class="dot">${i + 1}</span><span>${esc(s.t)}</span></button></li>`).join("")}</ol>
+      <div class="info"><b>${esc(j.t)}.</b> ${esc(j.d)}</div>
+      <div class="keys">
+        <div><b>Collaborative</b>We work as a team. You decide what matters, and nothing is done to you.</div>
+        <div><b>Focused on your goals</b>Sessions have a clear focus and a plan.</div>
+        <div><b>Practical</b>You'll try things out between sessions and we'll review how they went.</div>
+        <div><b>Well researched</b>CBT has strong research support for anxiety, depression and many other difficulties.</div>
+      </div>`;
+    }
+  }
+}
+function infoText(){
+  if (!selNode) return "Thoughts, feelings, body sensations and actions all feed into each other, which is why the arrows go both ways.";
+  if (selNode === "situation") return `<b>Situation:</b> ${SIT_INFO}`;
+  const n = NODES[selNode];
+  return `<b>${n.label.charAt(0) + n.label.slice(1).toLowerCase()}:</b> ${n.info}`;
+}
+
+/* ---------- render ---------- */
+function render(){
+  stopTimer();
+  $("#secList").innerHTML = SECTIONS.map((s, i) => `<li><button class="sitem${i === sec ? " active" : ""}" data-sec="${i}" ${i === sec ? 'aria-current="true"' : ""}><span class="num">${i + 1}</span><span class="nm">${esc(s.title)}</span></button></li>`).join("");
+  const s = SECTIONS[sec];
+  $("#main").innerHTML = `<div class="stage"><article class="card"><p class="eyebrow">Part ${sec + 1} of ${SECTIONS.length}</p><h2>${esc(s.title)}</h2>${sectionHTML(s.id)}</article>
+    <div class="nav"><button class="btn" id="prev" ${sec === 0 ? "disabled" : ""}>← Back</button><span class="pos">${sec + 1} / ${SECTIONS.length}</span>${sec < SECTIONS.length - 1 ? `<button class="btn primary" id="next">${esc(SECTIONS[sec + 1].title)} →</button>` : `<button class="btn primary" id="restart">Back to the start</button>`}</div></div>`;
+}
+function go(i){ sec = Math.max(0, Math.min(SECTIONS.length - 1, i)); render(); window.scrollTo(0, 0); }
+function redrawDia(html, fresh){ const el = $("#dia"); if (!el) return; el.innerHTML = html; if (fresh){ el.classList.remove("fresh"); void el.offsetWidth; el.classList.add("fresh"); } }
+function playCbt(i = 0){
+  if (i >= ORDER.length){ redrawDia(cbtSvg(EXAMPLES[example], null, selNode, false)); timer = null; return; }
+  redrawDia(cbtSvg(EXAMPLES[example], ORDER[i], selNode, false));
+  timer = setTimeout(() => playCbt(i + 1), 1000);
+}
+function playCycle(){
+  if (cycleStep >= 6){ timer = null; return; }
+  cycleStep++; render();
+  timer = setTimeout(playCycle, 1500);
+}
+function tryText(){
+  const L = (k, v) => v.trim() ? `${k}: ${v.trim()}` : null;
+  return ["CBT example", L("Situation", mine.situation), "", "My cycle", L("Thoughts", mine.thought), L("Feelings", mine.feel), L("Body", mine.body), L("Actions", mine.act), "",
+    "A more balanced view", L("Thought", alt.thought), L("Feelings", alt.feel), L("Body", alt.body), L("Actions", alt.act)].filter(x => x !== null).join("\n");
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", async (e) => {
+  const t = e.target;
+  const sb = t.closest("[data-sec]"); if (sb){ go(+sb.dataset.sec); return; }
+  if (t.closest("#prev")){ go(sec - 1); return; }
+  if (t.closest("#next")){ go(sec + 1); return; }
+  if (t.closest("#restart")){ go(0); return; }
+  const ex = t.closest("[data-ex]"); if (ex){ example = ex.dataset.ex; render(); return; }
+  if (t.closest("#play")){ stopTimer(); playCbt(0); return; }
+  const node = t.closest(".node[data-k]");
+  if (node && SECTIONS[sec].id === "what"){ selNode = selNode === node.dataset.k ? null : node.dataset.k; stopTimer(); redrawDia(cbtSvg(EXAMPLES[example], null, selNode, false)); $("#info").innerHTML = infoText(); return; }
+  if (node && SECTIONS[sec].id === "try"){ const ta = document.getElementById("t_" + node.dataset.k); if (ta) ta.focus(); return; }
+  const tm = t.closest("[data-try]"); if (tm){ tryMode = tm.dataset.try; render(); return; }
+  if (t.closest("#copyTry")){
+    const b = t.closest("#copyTry");
+    try { await navigator.clipboard.writeText(tryText()); b.textContent = "Copied"; } catch (err) { b.textContent = "Copy not available"; }
+    setTimeout(() => { b.textContent = "Copy as text"; }, 1600); return;
+  }
+  if (t.closest("#clearTry")){
+    const b = t.closest("#clearTry");
+    if (b.dataset.armed){ Object.keys(mine).forEach(k => mine[k] = ""); Object.keys(alt).forEach(k => alt[k] = ""); render(); }
+    else { b.dataset.armed = "1"; b.textContent = "Click again to clear"; setTimeout(() => { if (b.isConnected){ delete b.dataset.armed; b.textContent = "Clear"; } }, 3000); }
+    return;
+  }
+  const cm = t.closest("[data-cyc]"); if (cm){ cycleMode = cm.dataset.cyc; render(); return; }
+  const cn = t.closest(".cn[data-i]"); if (cn){ stopTimer(); cycleStep = +cn.dataset.i; render(); return; }
+  if (t.closest("#cNext")){ stopTimer(); cycleStep = cycleStep >= 6 ? 1 : cycleStep + 1; render(); return; }
+  if (t.closest("#cPrev")){ stopTimer(); cycleStep = Math.max(1, cycleStep - 1); render(); return; }
+  if (t.closest("#cPlay")){ stopTimer(); cycleStep = 0; playCycle(); return; }
+  const card = t.closest("[data-card]"); if (card){ const i = +card.dataset.card; open.has(i) ? open.delete(i) : open.add(i); render(); return; }
+  const jb = t.closest("[data-j]"); if (jb){ journeyStage = +jb.dataset.j; render(); return; }
+});
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.matches("textarea[data-k]")){
+    (t.dataset.src === "alt" ? alt : mine)[t.dataset.k] = t.value;
+    redrawDia(cbtSvg(tryMode === "mine" ? mine : { situation:mine.situation, ...alt }, null, null, true));
+  }
+  if (t.id === "pr"){ practiceN = +t.value; $("#prOut").textContent = practiceN; $("#prMsg").textContent = practiceMsg(); redrawDia(practiceSvg()); }
+});
+document.addEventListener("keydown", (e) => {
+  const tag = e.target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+  if ((e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest(".node,.cn")){ e.preventDefault(); e.target.closest(".node,.cn").dispatchEvent(new MouseEvent("click", { bubbles:true })); return; }
+  if (e.key === "ArrowRight") go(sec + 1);
+  else if (e.key === "ArrowLeft") go(sec - 1);
+  else if (e.key === "f" || e.key === "F") toggleFull();
+  else if (e.key === "s" || e.key === "S") document.body.classList.toggle("side-hidden");
+});
+function toggleFull(){
+  if (!document.fullscreenElement){ if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); }
+  else if (document.exitFullscreen) document.exitFullscreen();
+}
+function setTheme(th){ document.documentElement.setAttribute("data-theme", th); $("#btnTheme").textContent = th === "dark" ? "Light mode" : "Dark mode"; }
+function setScale(v){ scale = Math.round(Math.max(0.8, Math.min(1.7, v)) * 10) / 10; document.documentElement.style.setProperty("--scale", scale); }
+$("#btnSide").addEventListener("click", () => document.body.classList.toggle("side-hidden"));
+$("#btnSmaller").addEventListener("click", () => setScale(scale - 0.1));
+$("#btnLarger").addEventListener("click", () => setScale(scale + 0.1));
+$("#btnTheme").addEventListener("click", () => setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+$("#btnFull").addEventListener("click", toggleFull);
+document.addEventListener("fullscreenchange", () => { $("#btnFull").textContent = document.fullscreenElement ? "Exit full screen" : "Full screen"; });
+window.addEventListener("beforeunload", (e) => { if (window.Clinician && window.Clinician.isClean()) return; if (filled()){ e.preventDefault(); e.returnValue = ""; } });
+
+setTheme(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+render();
+/* ---------- save hooks (used by clinician.js) ---------- */
+window.Worksheet = {
+  key: "cbt",
+  title: "CBT explained",
+  hasData: () => filled() || practiceN > 0,
+  getState: () => ({ v:1, mine:{ ...mine }, alt:{ ...alt }, practiceN }),
+  setState(d){
+    for (const k of Object.keys(mine)) mine[k] = (d && d.mine && d.mine[k]) || "";
+    for (const k of Object.keys(alt)) alt[k] = (d && d.alt && d.alt[k]) || "";
+    practiceN = +(d && d.practiceN) || 0;
+    render(); window.scrollTo(0, 0);
+  },
+  summary: () => tryText() + (practiceN ? `\n\nTimes practised the new response: ${practiceN}` : "")
+};
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js"></script>
+<script src="../shared/auth.js" data-optional></script>
+<script src="clinician.js"></script>
+<script src="../water.js" defer></script>
+</body>
+</html>

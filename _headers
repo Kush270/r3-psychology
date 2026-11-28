@@ -18,6 +18,10 @@
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
 
+/worksheets/clients.html
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
 /results.html
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store

@@ -1,4 +1,7 @@
 (function () {
+  /* <script src="auth.js" data-optional>: no sign-in overlay and no floating bar when signed out;
+     AppAuth.ready resolves with null instead of waiting. Used by the public worksheet pages. */
+  const optional = !!(document.currentScript && document.currentScript.hasAttribute("data-optional"));
   const SUPABASE_URL = "https://hcktetabnmkupvmobsyg.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_EpMudS-XWR0MNjRydbQSwg_upYj8iKw";
 
@@ -85,6 +88,7 @@
 
   function renderBar(session) {
     const slot = document.getElementById("auth-slot");
+    if (optional && !slot) return;
     let bar = document.querySelector(".auth-bar");
     if (!bar) {
       bar = document.createElement("div");
@@ -113,7 +117,10 @@
   });
 
   client.auth.getSession().then(({ data }) => {
-    if (!data.session) renderOverlay("signin");
+    if (!data.session) {
+      if (optional) resolveReady(null);
+      else renderOverlay("signin");
+    }
   });
 
   window.AppAuth = { client, ready };

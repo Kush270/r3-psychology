@@ -1,0 +1,54 @@
+/* Water-and-glass skin for the worksheet pages, plus the psychologist save bar.
+   Loaded after each page's own <style>, so it only restyles what it names. */
+@import url("../water.css");
+
+/* Light mode: let the water backdrop show through frosted panels. */
+:root:not([data-theme="dark"]) {
+  --bg: rgba(255, 255, 255, .5);
+  --panel: rgba(255, 255, 255, .62);
+  --ink: #14222a;
+  --muted: #4c5f68;
+  --line: rgba(60, 90, 105, .2);
+  --accent: #2f6b75;
+  --accent-mid: #8fb3b8;
+  --accent-soft: rgba(208, 228, 233, .72);
+}
+:root:not([data-theme="dark"]) body { background: var(--w-base); }
+:root:not([data-theme="dark"]) :is(.top, aside, .card) {
+  -webkit-backdrop-filter: var(--w-blur); backdrop-filter: var(--w-blur);
+}
+:root:not([data-theme="dark"]) .card { border-color: var(--w-glass-edge); box-shadow: var(--w-shadow); border-radius: 22px; }
+:root:not([data-theme="dark"]) .top { border-bottom-color: var(--w-glass-edge); }
+
+/* Dark mode keeps the page's own palette; the light backdrop would clash. */
+[data-theme="dark"] .water { display: none; }
+
+/* Worksheets are read closely in session: no bubbles in front of the text. */
+.water-front, .water-rise { display: none !important; }
+
+.card h2, .brand h1 { font-family: var(--w-serif); font-weight: 400; letter-spacing: -.01em; }
+.card h2 { font-size: 2rem; line-height: 1.1; }
+.brand h1 { font-size: 1.25rem; }
+.home-link { font: 400 1.35rem/1 var(--w-serif); color: var(--ink); text-decoration: none; padding: 0 .35rem 0 .1rem; }
+.home-link:hover { color: var(--accent); }
+
+/* ---- Psychologist save bar (signed in only) ---- */
+.clin {
+  flex-basis: 100%; display: flex; align-items: center; gap: .5rem .7rem; flex-wrap: wrap;
+  margin: .1rem -1.2rem -.6rem; padding: .45rem 1.2rem; border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--accent-soft) 70%, transparent); font-size: .85rem;
+}
+/* The save bar makes the sticky header taller; clinician.js measures it into --top-h. */
+@media (min-width: 761px) {
+  aside { top: var(--top-h, 3.2rem) !important; height: calc(100vh - var(--top-h, 3.2rem)) !important; }
+}
+.clin-tag { font: 400 .72rem var(--w-mono); letter-spacing: .05em; color: var(--accent); text-transform: uppercase; }
+.clin label { display: flex; align-items: center; gap: .4rem; color: var(--muted); }
+.clin select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .32rem .5rem; max-width: 16rem; }
+.clin-meta { color: var(--muted); }
+.clin-status { color: var(--muted); font-variant-numeric: tabular-nums; }
+.clin-status.ok { color: var(--accent); }
+.clin-status.warn { color: #a2462f; }
+.clin .spacer { flex: 1; }
+.privacy a { color: var(--accent); font-weight: 600; }
+@media print { .clin { display: none !important; } }
